@@ -4,6 +4,8 @@ gsap.defaults({ ease: 'power3.out', duration: 0.8 });
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(pointer: fine)').matches;
+// phones: no hero neural network (decided once on load, so a rotate doesn't rebuild the page)
+const PHONE = matchMedia('(max-width: 760px)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => gsap.utils.toArray(s, r);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,6 +17,7 @@ function sanitizeContentUrls(d) {
   for (const l of p.links || []) l.url = urlWithScheme(l.url, ['http:', 'https:', 'mailto:']);
   for (const pr of d.projects || []) {
     pr.liveUrl = urlWithScheme(pr.liveUrl, ['http:', 'https:']) || null; // no live link at all if it fails the check
+    pr.repoUrl = urlWithScheme(pr.repoUrl, ['https:']) || null;
     for (const dg of pr.diagrams || []) for (const k of ['src', 'thumb', 'download']) if (dg[k]) dg[k] = urlWithScheme(dg[k], ['http:', 'https:']);
   }
   for (const a of d.achievements || []) {
@@ -155,7 +158,7 @@ function render(d) {
           <a class="btn ghost magnetic" href="#projects" data-scroll><span>Read the case studies</span></a>
         </div>
       </div>
-      <figure class="nn-fig" id="nnfig">
+      ${PHONE ? '' : `<figure class="nn-fig" id="nnfig">
         <div class="nn-head"><span>fig. 1 · live model</span><span class="state" aria-live="polite">prediction: <b id="nnstate">…</b></span></div>
         <canvas class="nn-canvas" id="nn" tabindex="0" role="img" aria-label="Interactive neural network. Use the up and down arrow keys to choose a skill, Enter to toggle it, and Space to run a forward pass."></canvas>
         <div class="nn-controls">
@@ -164,7 +167,7 @@ function render(d) {
           <button class="chip-btn" id="nnreset">Reset inputs</button>
         </div>
         <figcaption class="caption"><b>Figure 1.</b> Toggle a skill on the input layer and watch the prediction change. Drag any neuron. Click empty space to fire a pass.</figcaption>
-      </figure>
+      </figure>`}
     </div>
     <div class="scroll-hint" aria-hidden="true">scroll<i></i></div>
   </section>
@@ -191,7 +194,7 @@ function render(d) {
               <span class="go">Read case study <i>→</i></span></span>
             <canvas data-spark="${esc(pr.chart?.color || 'acc')}" data-label="${esc(pr.chart?.label || '')}"${pr.chart?.bars ? ` data-bars="${esc(JSON.stringify(pr.chart.bars))}"` : ''} aria-hidden="true"></canvas>
           </button>
-          ${pr.liveUrl ? liveLinkHTML(pr, 'pill') : ''}
+          ${pr.liveUrl || pr.repoUrl ? `<div class="proj-links">${pr.liveUrl ? liveLinkHTML(pr, 'pill') : ''}${pr.repoUrl ? repoLinkHTML(pr, 'pill') : ''}</div>` : ''}
         </div>`).join('')}</div>`
       : `<div class="empty">No case studies are published yet. Check back soon.</div>`}
     </div>
@@ -286,7 +289,7 @@ function render(d) {
    3. INTERACTIONS + MOTION
    ========================================================= */
 function init() {
-  initNeuralNet();
+  if ($('#nn')) initNeuralNet();
   initField();
   initNav();
   if (FINE && !REDUCE) { initCursor(); initMagnetic(); initTilt(); }
@@ -381,7 +384,20 @@ function initNav() {
     if (location.hash !== id && !(id === '#hero' && !location.hash)) history.pushState({ section: id }, '', id);
     goToSection(id);
   });
+  // small screens: the section links live in a drop-down menu
+  const nav = $('.nav'), menuBtn = $('#menubtn');
+  const setMenu = open => {
+    nav.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+    $('.menu-txt', menuBtn).textContent = open ? 'Close' : 'Menu';
+  };
+  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
+  $('#navlinks').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
+  document.addEventListener('click', e => { if (nav.classList.contains('menu-open') && !e.target.closest('.nav')) setMenu(false); });
+  matchMedia('(min-width: 1001px)').addEventListener('change', e => e.matches && setMenu(false));
   addEventListener('popstate', () => {
+    setMenu(false);
     // Back with a case study (or a diagram inside it) open just closes it and stays put
     if (AXV.open) closeViewer();
     if (!$('#cs').hidden) { closeCase(); return; }
@@ -420,7 +436,7 @@ function initCursor() {
     const t = e.target.closest('[data-cursor], a, button, input, textarea, canvas');
     if (!t) return;
     const txt = t.dataset.cursor || '';
-    gsap.to(ring, { scale: txt ? 1.9 : 1.4, backgroundColor: txt ? '#141414' : 'rgba(0,0,0,0)', borderColor: txt ? '#141414' : '#e8452c', duration: 0.3, overwrite: 'auto' });
+    gsap.to(ring, { scale: txt ? 1.4 : 1.15, backgroundColor: txt ? '#141414' : 'rgba(0,0,0,0)', borderColor: txt ? '#141414' : '#e8452c', duration: 0.3, overwrite: 'auto' });
     label.textContent = txt; gsap.to(label, { opacity: txt ? 1 : 0, duration: 0.2 });
   });
   document.addEventListener('pointerout', e => {
@@ -467,9 +483,10 @@ function initHeroIntro() {
     .from('.hero .title > span:last-child, .hero .lede', { autoAlpha: 0, y: 18, stagger: 0.08 }, 0.55)
     .from('.specs dt, .specs dd', { autoAlpha: 0, x: -10, stagger: 0.04, duration: 0.5 }, 0.7)
     .from('.hero .btns .btn', { autoAlpha: 0, y: 16, stagger: 0.08 }, 0.85)
-    .from('#nnfig', { autoAlpha: 0, y: 40, rotationX: 8, transformPerspective: 1000, duration: 1.3 }, 0.3)
-    .from('.nn-controls .chip-btn', { autoAlpha: 0, y: 8, stagger: 0.06, duration: 0.5 }, 1.1)
     .from('.scroll-hint', { autoAlpha: 0 }, 1.3);
+  if ($('#nnfig')) tl
+    .from('#nnfig', { autoAlpha: 0, y: 40, rotationX: 8, transformPerspective: 1000, duration: 1.3 }, 0.3)
+    .from('.nn-controls .chip-btn', { autoAlpha: 0, y: 8, stagger: 0.06, duration: 0.5 }, 1.1);
 }
 
 /* ---------- scroll-driven motion ---------- */
@@ -477,12 +494,12 @@ function initScrollMotion() {
   if (REDUCE) { gsap.set('.reveal', { clearProps: 'all' }); return; }
 
   // hero exits: copy drifts up, network sinks slightly and its layers spread apart
-  gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.6, onUpdate: s => NN.setSpread(s.progress) } })
-    .to('.hero-copy', { yPercent: -18, autoAlpha: 0.2, ease: 'none' }, 0)
-    // fromTo with explicit start values: a plain .to() would record the intro's mid-tween
-    // state (y 40) as its start. No rotation here: the hover tilt owns rotationX/Y.
-    .fromTo('#nnfig', { y: 0, scale: 1 }, { y: 80, scale: 0.94, ease: 'none', immediateRender: false }, 0)
+  const heroOut = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.6, onUpdate: s => NN && NN.setSpread(s.progress) } })
+    .to('.hero-copy', PHONE ? {} : { yPercent: -18, autoAlpha: 0.2, ease: 'none' }, 0)
     .to('.scroll-hint', { autoAlpha: 0, ease: 'none', duration: 0.2 }, 0);
+  // fromTo with explicit start values: a plain .to() would record the intro's mid-tween
+  // state (y 40) as its start. No rotation here: the hover tilt owns rotationX/Y.
+  if ($('#nnfig')) heroOut.fromTo('#nnfig', { y: 0, scale: 1 }, { y: 80, scale: 0.94, ease: 'none', immediateRender: false }, 0);
 
   // section headings: lines rise out of a mask
   $$('h2.split').forEach(h => {
@@ -522,10 +539,16 @@ function initSparklines() {
       const bwid = ctx.measureText('before').width; ctx.fillStyle = '#cfc8b8'; ctx.fillRect(w - aw - bwid - 36, 6, 9, 5);
       bars.forEach((b, i) => {
         const y = top + i * row, t = o.p * 1.6 - i * 0.2, gb = ease(t), ga = ease(t - 0.25);
-        ctx.textAlign = 'left'; ctx.fillStyle = '#34322d'; ctx.fillText(b.k, 4, y + 9);
         // values: before in grey, after in accent, right-aligned
         ctx.textAlign = 'right'; ctx.fillStyle = ga > 0.98 ? color : '#b9b2a2'; ctx.fillText(b.a, w - 2, y + 9);
         const av = ctx.measureText(b.a).width; ctx.fillStyle = '#6b675e'; ctx.fillText(b.b + ' →', w - av - 7, y + 9);
+        // metric name: on narrow cards shrink it (then shorten it) so it never runs into the values
+        const room = w - av - 7 - ctx.measureText(b.b + ' →').width - 14;
+        let k = b.k, fs = 10;
+        while (fs > 8 && ctx.measureText(k).width > room) ctx.font = `${(fs -= 0.5)}px "IBM Plex Mono"`;
+        while (k.length > 4 && ctx.measureText(k).width > room) k = k.slice(0, -2).trimEnd() + '…';
+        ctx.textAlign = 'left'; ctx.fillStyle = '#34322d'; ctx.fillText(k, 4, y + 9);
+        ctx.font = '10px "IBM Plex Mono"';
         const x = 4, s = v => bw * v / b.max;
         ctx.fillStyle = '#ece7dc'; ctx.fillRect(x, y + 13, bw, 4); ctx.fillRect(x, y + 19, bw, 5); // tracks
         ctx.fillStyle = '#cfc8b8'; ctx.fillRect(x, y + 13, s(b.before) * gb, 4);
@@ -629,7 +652,7 @@ function openCase(card) {
     <div class="caption">Case study · ${esc((pr.tags || []).join(' · '))}</div>
     <h1 id="cs-title">${esc(pr.title)}</h1>
     <p class="abstract">${esc(pr.abstract)}</p>
-    ${pr.liveUrl ? `<div class="cs-live">${liveLinkHTML(pr, 'cta')}</div>` : ''}
+    ${pr.liveUrl || pr.repoUrl ? `<div class="cs-live">${pr.liveUrl ? liveLinkHTML(pr, 'cta') : ''}${pr.repoUrl ? repoLinkHTML(pr, 'cta') : ''}</div>` : ''}
     ${pr.sections.map((s, i) => `<section id="${slug(s.h)}"><h3>${String(i + 1).padStart(2, '0')} · ${esc(s.h)}</h3>
       ${/architecture/i.test(s.h) && pr.architecture ? `<div class="arch">${archSVG(pr.architecture)}<p class="caption arch-note" id="archnote">Hover or focus a stage to inspect it. Packets show the request path.</p></div>` : ''}
       ${renderBlocks(s.body, pr)}</section>`).join('')}`;
@@ -981,9 +1004,18 @@ function liveLinkHTML(pr, kind) {
     : `<a class="btn primary live-cta" href="${url}" target="_blank" rel="noopener"><span class="fill"></span><span class="live-dot" aria-hidden="true"></span><span>Visit the live site</span><span class="live-arr" aria-hidden="true">↗</span></a><span class="live-host">${host}</span>`;
 }
 
+// source code links (GitHub repo)
+const GH_ICON = '<svg class="gh-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+function repoLinkHTML(pr, kind) {
+  const url = esc(pr.repoUrl);
+  return kind === 'pill'
+    ? `<a class="live-pill repo-pill" href="${url}" target="_blank" rel="noopener" data-cursor="code" aria-label="View the ${esc(pr.title)} source code on GitHub (opens in a new tab)">${GH_ICON}<span>GitHub</span><span class="live-arr" aria-hidden="true">↗</span></a>`
+    : `<a class="btn ghost repo-cta" href="${url}" target="_blank" rel="noopener">${GH_ICON}<span>View source on GitHub</span><span class="live-arr" aria-hidden="true">↗</span></a>`;
+}
+
 function initLive() {
   // card pills: the label decodes into the real hostname on hover
-  $$('.live-pill').forEach(a => {
+  $$('.live-pill:not(.repo-pill)').forEach(a => {
     const txt = $('.live-txt', a), host = hostOf(a.href);
     const to = t => (REDUCE ? (txt.textContent = t) : gsap.to(txt, { duration: 0.5, scrambleText: { text: t, chars: 'lowerCase', speed: 0.8 }, overwrite: true }));
     a.addEventListener('pointerenter', () => to(host)); a.addEventListener('focus', () => to(host));

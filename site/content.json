@@ -36,6 +36,7 @@
     {
       "id": "legal-ai",
       "liveUrl": "https://legal-ai-atharva.vercel.app/",
+      "repoUrl": "https://github.com/atharva-aiml/Legal_AI_Assistant",
       "title": "Legal AI Assistant",
       "summary": "A document-grounded AI case-management platform that helps lawyers retrieve case facts, understand complex legal documents, and manage matter-specific knowledge.",
       "tags": ["RAG", "Hybrid retrieval", "Citation validation", "FastAPI", "pgvector"],
@@ -134,6 +135,7 @@
     {
       "id": "disa",
       "liveUrl": "https://disa-ai-atharva.vercel.app/",
+      "repoUrl": "https://github.com/atharva-aiml/Drug_Interaction_Safety_Assistant",
       "title": "DISA — Drug Interaction Safety Assistant",
       "summary": "A conversational medication-safety platform that identifies drug interactions, allergy conflicts, and disease contraindications using a Neo4j knowledge graph.",
       "tags": ["Knowledge graph", "Neo4j", "LLM grounding", "Node.js", "React"],
