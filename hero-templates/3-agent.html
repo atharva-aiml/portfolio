@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 3 · Agent at work</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.stage{aspect-ratio:1.5/1;background:#fff;border:1px solid var(--line2)}
+svg text{font-family:var(--mono)}
+.node rect{fill:#fff;stroke:#141414;stroke-width:1;transition:fill .3s}
+.node .t{font-size:12px;fill:#141414;font-weight:500}
+.node .s{font-size:9px;fill:#6b675e}
+.node.active rect{fill:#fdeae6;stroke:#e8452c;stroke-width:2}
+.node.done rect{stroke:#1d8a52}
+.node{cursor:pointer}
+.node:focus{outline:none}.node:focus-visible rect{stroke:#1f4fd8;stroke-width:2.5}
+.edge{fill:none;stroke:#d9d3c5;stroke-width:1.2}
+.trail{fill:none;stroke:#e8452c;stroke-width:2}
+.log{margin-top:10px;height:118px;overflow:hidden;background:#141414;color:#e9e4d8;border-radius:4px;padding:8px 10px;font-family:var(--mono);font-size:11px;line-height:1.6;position:relative}
+.log .row{display:flex;gap:8px;white-space:nowrap}
+.log .ts{color:#8f8a7f}.log .fn{color:#ffb3a6}.log .ok{color:#4ade80}
+.meter{display:flex;gap:16px;font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:8px}
+.meter b{color:var(--ink);font-weight:500}
+</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · agent graph (LangGraph-style)</span><span id="status">state <b>idle</b></span></div>
+  <div class="stage"><svg id="svg" viewBox="0 0 600 400" role="img" aria-label="Agent graph executing a task step by step"></svg></div>
+  <div class="meter"><span>step <b id="mstep">0</b>/<b id="mtot">0</b></span><span>tool calls <b id="mtool">0</b></span><span>tokens <b id="mtok">0</b></span><span>elapsed <b id="mt">0.0s</b></span></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="controls" id="tasks"></div>
+  <div class="controls"><button class="chip" id="pause">❚❚ Pause</button><button class="chip" id="replay">↻ Replay</button><button class="chip" id="speed">Speed 1×</button></div>
+  <p class="caption">Click a task to run it · click any node to see what it does.</p>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(3);
+const { REDUCE } = H, NS = 'http://www.w3.org/2000/svg';
+const NODES = {
+  task: [20, 40, 'Task', 'user request', 'The incoming request, with any uploaded files.'],
+  planner: [235, 40, 'Planner', 'LangGraph state', 'Decides the next step from graph state; loops until done.'],
+  memory: [20, 170, 'Memory', 'matter / patient ctx', 'Conversation + profile memory the planner can recall.'],
+  llm: [235, 170, 'LLM', 'extract · explain', 'Used to read and write language, never as a source of facts.'],
+  vdb: [450, 40, 'Vector DB', 'hybrid · RRF', 'pgvector / FAISS retrieval with a relevance gate.'],
+  ocr: [450, 135, 'OCR', 'RapidOCR · layout', 'Turns scans and images into structured text.'],
+  graph: [450, 230, 'Graph DB', 'Neo4j · Cypher', 'Explicit relationships, every risk is a real path.'],
+  verify: [235, 300, 'Verifier', 'citations · schema', 'Rejects uncited sentences and invalid JSON before saving.'],
+  answer: [20, 300, 'Answer', 'grounded · streamed', 'What the user receives, with provenance.'] };
+const W = 130, Hn = 52;
+const TASKS = [
+  { name: 'Summarise a 40-page contract', steps: [['task', 'planner', 'plan(goal="summarise contract", steps=4)', 120], ['planner', 'memory', 'memory.recall(matter="M-2041")', 40], ['planner', 'ocr', 'ocr.extract(pages=40, scanned=12)', 260, 1], ['ocr', 'vdb', 'index.upsert(chunks=212)', 90, 1], ['vdb', 'llm', 'retrieve(k=8, gate=0.01) → 8 chunks', 1800, 1], ['llm', 'verify', 'verify_citations(sentences=11)', 60], ['verify', 'answer', 'return summary · 11/11 cited ✓', 0]] },
+  { name: 'Check Warfarin + Aspirin', steps: [['task', 'planner', 'plan(goal="medication risk check")', 90], ['planner', 'llm', 'extract_entities() → 2 drugs', 420], ['llm', 'memory', 'intake.allergies ✓ conditions ✓', 30], ['planner', 'graph', 'cypher: drug–drug INTERACTS_WITH', 0, 1], ['graph', 'verify', 'assertGroundedInPath(path#1) ✓', 40], ['verify', 'llm', 'explain(verified_facts=1)', 380], ['llm', 'answer', 'SEVERE: bleeding risk · source path', 0]] },
+  { name: 'Extract invoice → JSON', steps: [['task', 'planner', 'plan(goal="structured extraction")', 80], ['planner', 'ocr', 'ocr.icr(page=1)', 140, 1], ['ocr', 'vdb', 'retrieve(field_hints) → 5', 0, 1], ['vdb', 'llm', 'llm.to_json(schema=Invoice)', 900], ['llm', 'verify', 'pydantic.validate(13 fields) ✓', 20], ['verify', 'answer', 'export JSON → ERP', 0]] } ];
+
+const svg = H.$('#svg'), el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const center = k => { const [x, y] = NODES[k]; return [x + W / 2, y + Hn / 2]; };
+const edgeD = (a, b) => { const [x1, y1] = center(a), [x2, y2] = center(b), mx = (x1 + x2) / 2; return `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; };
+// faint scaffold of every edge any task uses, under the nodes
+const pairs = new Set(TASKS.flatMap(t => t.steps.map(s => s[0] + '>' + s[1])));
+const gEdges = el('g', {}), gTrail = el('g', {});
+pairs.forEach(p => { const [a, b] = p.split('>'); el('path', { class: 'edge', d: edgeD(a, b) }, gEdges); });
+const gNodes = el('g', {}), nodeEl = {};
+Object.entries(NODES).forEach(([k, [x, y, t, s]]) => { const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': `${t}: ${NODES[k][4]}` }, gNodes);
+  el('rect', { x, y, width: W, height: Hn, rx: 6 }, g); el('text', { x: x + 12, y: y + 22, class: 't' }, g).textContent = t; el('text', { x: x + 12, y: y + 38, class: 's' }, g).textContent = s;
+  nodeEl[k] = g; });
+const pkt = el('circle', { r: 6, fill: '#e8452c', opacity: 0 });
+const infoT = el('text', { x: 300, y: 392, 'text-anchor': 'middle', style: 'font-size:10px;fill:#6b675e' });
+
+const log = H.$('#log'); let rows = 0;
+function line(fn, ok) { const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = `<span class="ts">${(t0 ? (performance.now() - t0) / 1000 : 0).toFixed(2)}s</span><span class="fn"></span>`; log.appendChild(r);
+  H.scramble(r.querySelector('.fn'), fn, .4); if (ok) r.querySelector('.fn').classList.add('ok');
+  if (++rows > 6) { const first = log.firstElementChild; gsap.to(first, { height: 0, opacity: 0, duration: .25, onComplete: () => first.remove() }); } }
+const M = { step: 0, tool: 0, tok: 0 }; let t0 = 0, tl, speed = 1;
+function meter() { H.$('#mstep').textContent = M.step; H.$('#mtool').textContent = M.tool; H.$('#mtok').textContent = Math.round(M.tok).toLocaleString(); }
+gsap.ticker.add(() => { if (t0 && tl && tl.isActive()) H.$('#mt').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; });
+
+function run(i) {
+  const T = TASKS[i]; tl && tl.kill(); gTrail.innerHTML = ''; log.innerHTML = ''; rows = 0;
+  Object.values(nodeEl).forEach(n => n.classList.remove('active', 'done'));
+  Object.assign(M, { step: 0, tool: 0, tok: 0 }); meter(); H.$('#mtot').textContent = T.steps.length; t0 = performance.now();
+  H.$$('#tasks .chip').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); H.scramble(H.$('#status b'), 'running', .3);
+  line(`task: "${T.name}"`);
+  tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onComplete: () => { H.scramble(H.$('#status b'), 'done', .3); gsap.to(pkt, { opacity: 0 }); } });
+  T.steps.forEach(([a, b, fn, tok, tool], k) => {
+    const path = el('path', { class: 'trail', d: edgeD(a, b) }, gTrail), len = path.getTotalLength(), p = { t: 0 };
+    gsap.set(path, { drawSVG: 0 });
+    tl.add(() => { nodeEl[a].classList.add('active'); }, '+=0.12')
+      .to(path, { drawSVG: '100%', duration: REDUCE ? 0 : .55 })
+      .fromTo(p, { t: 0 }, { t: 1, duration: REDUCE ? 0 : .55, onStart: () => gsap.set(pkt, { opacity: 1 }),
+        onUpdate: () => { const pt = path.getPointAtLength(p.t * len); pkt.setAttribute('cx', pt.x); pkt.setAttribute('cy', pt.y); } }, '<')
+      .add(() => { Object.values(nodeEl).forEach(n => n !== nodeEl[b] && n.classList.replace('active', 'done')); nodeEl[b].classList.add('active'); line(fn, /✓/.test(fn));
+        M.step = k + 1; if (tool) M.tool++; gsap.to(M, { tok: M.tok + tok, duration: .4, onUpdate: meter }); meter();
+        if (!REDUCE) gsap.fromTo(nodeEl[b].querySelector('rect'), { scale: 1.08, transformOrigin: 'center' }, { scale: 1, duration: .4, ease: 'back.out(3)' }); })
+      .to({}, { duration: REDUCE ? 0 : .35 });
+  });
+  tl.add(() => nodeEl.answer.classList.replace('active', 'done'));
+  tl.timeScale(speed); H.$('#pause').textContent = '❚❚ Pause';
+}
+H.$('#tasks').innerHTML = TASKS.map(t => `<button class="chip" aria-pressed="false">${t.name}</button>`).join('');
+H.$$('#tasks .chip').forEach((b, i) => b.onclick = () => run(i));
+H.$('#pause').onclick = () => { if (!tl) return; tl.paused(!tl.paused()); H.$('#pause').textContent = tl.paused() ? '▶ Resume' : '❚❚ Pause'; H.scramble(H.$('#status b'), tl.paused() ? 'paused' : 'running', .3); };
+H.$('#replay').onclick = () => run(Math.max(0, H.$$('#tasks .chip').findIndex(b => b.getAttribute('aria-pressed') === 'true')));
+H.$('#speed').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; tl && tl.timeScale(speed); H.$('#speed').textContent = `Speed ${speed}×`; };
+Object.entries(nodeEl).forEach(([k, g]) => { const show = () => { infoT.textContent = `${NODES[k][2]}: ${NODES[k][4]}`; gsap.fromTo(infoT, { opacity: 0 }, { opacity: 1, duration: .3 }); };
+  g.addEventListener('click', show); g.addEventListener('focus', show); g.addEventListener('keydown', e => e.key === 'Enter' && show()); });
+// entrance: nodes drop in, scaffold edges draw, then the first task runs
+gsap.timeline().from(Object.values(nodeEl), { opacity: 0, y: -12, stagger: .05, duration: REDUCE ? 0 : .4 })
+  .from('.edge', { drawSVG: 0, duration: REDUCE ? 0 : .6, stagger: .03 }, '-=.2').add(() => run(0));
+</script></body></html>

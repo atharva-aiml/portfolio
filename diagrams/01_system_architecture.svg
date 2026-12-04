@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="820" viewBox="0 0 1640 820"><defs><marker id="m475569" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#475569"/></marker><marker id="m0D9488" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#0D9488"/></marker><marker id="m16A34A" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#16A34A"/></marker><marker id="m94A3B8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#94A3B8"/></marker><marker id="m4F46E5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#4F46E5"/></marker><marker id="m7C3AED" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#7C3AED"/></marker><marker id="mD97706" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#D97706"/></marker><marker id="m2563EB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#2563EB"/></marker><marker id="mDC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L9.5,5 L0,9.5 z" fill="#DC2626"/></marker><filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity=".07"/></filter></defs><rect width="1640" height="820" fill="#FFFFFF"/><text x="48" y="52" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#4F46E5" text-anchor="start" letter-spacing="2.2">SYSTEM ARCHITECTURE</text>
+<text x="48" y="88" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="28" font-weight="700" fill="#0F172A" text-anchor="start">Legal AI Assistant — high-level architecture</text>
+<text x="48" y="116" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="15" font-weight="400" fill="#64748B" text-anchor="start">UI-only frontend · one FastAPI backend (auth, CRUD and AI in-process) · Postgres + pgvector</text>
+<rect x="40" y="160" width="260" height="620" rx="20" fill="#F8FAFC" stroke="#475569" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="62" y="190" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569" text-anchor="start" letter-spacing="1.6">CLIENT</text>
+<rect x="62" y="220" width="216" height="80" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="98" cy="260.0" r="21" fill="#475569"/>
+<g transform="translate(98,260.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4.5"/><path d="M-8.5,9.5 A8.5,7 0 0 1 8.5,9.5"/></g>
+<text x="132" y="256.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Lawyer</text>
+<text x="132" y="277.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">web browser</text>
+<rect x="62" y="370" width="216" height="80" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="98" cy="410.0" r="21" fill="#2563EB"/>
+<g transform="translate(98,410.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="-10" y="-9" width="20" height="18" rx="2.5"/><line x1="-10" y1="-3.5" x2="10" y2="-3.5"/><line x1="-3" y1="-3.5" x2="-3" y2="9"/></g>
+<text x="132" y="406.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Next.js 15</text>
+<text x="132" y="427.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">UI only · no DB access</text>
+<polyline points="170,300 170,366" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="143.75" y="321.0" width="52.5" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="170.0" y="337.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">HTTPS</text>
+<rect x="62" y="610" width="216" height="80" rx="14" fill="#FFFBEB" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="98" cy="650.0" r="21" fill="#D97706"/>
+<g transform="translate(98,650.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M-6,7 H6.5 A5,5 0 0 0 6,-3 A7,7 0 0 0 -7,-1.5 A4.3,4.3 0 0 0 -6,7 Z"/></g>
+<text x="132" y="646.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Gemini API</text>
+<text x="132" y="667.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">LLM · vision captions</text>
+<text x="62" y="595" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#D97706" text-anchor="start" letter-spacing="1.4">EXTERNAL</text>
+<rect x="350" y="160" width="860" height="620" rx="20" fill="#EEF2FF" stroke="#4F46E5" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="372" y="190" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12" font-weight="700" fill="#4F46E5" text-anchor="start" letter-spacing="1.6">BACKEND · FASTAPI · SINGLE PROCESS</text>
+<rect x="380" y="220" width="800" height="80" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="416" cy="260.0" r="21" fill="#4F46E5"/>
+<g transform="translate(416,260.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M0,-10 L8,-6.5 L8,0 C8,5 4.5,8.5 0,10 C-4.5,8.5 -8,5 -8,0 L-8,-6.5 Z"/><polyline points="-3.5,0 -1,2.5 4,-2.5"/></g>
+<text x="450" y="256.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">REST API</text>
+<text x="450" y="277.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">session auth · Client / Matter / Document / Deadline CRUD · firm isolation</text>
+<polyline points="278,410 320,410 320,260 376,260" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="266.15" y="323" width="107.7" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="320" y="339.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">REST + cookie</text>
+<rect x="380" y="350" width="800" height="200" rx="16" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity=".45" stroke-width="1.5"/>
+<text x="402" y="378" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12" font-weight="700" fill="#7C3AED" text-anchor="start" letter-spacing="1.6">AI MODULE  ·  IN-PROCESS</text>
+<rect x="405" y="400" width="360" height="125" rx="14" fill="#F5F3FF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="441" cy="462.5" r="21" fill="#7C3AED"/>
+<g transform="translate(441,462.5) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M-6.5,-10 H3 L8,-5 V10 H-6.5 Z"/><polyline points="3,-10 3,-5 8,-5"/><line x1="-3" y1="1" x2="4.5" y2="1"/><line x1="-3" y1="5" x2="4.5" y2="5"/></g>
+<text x="475" y="458.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Document Ingestion</text>
+<text x="475" y="479.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">extract · OCR · chunk · embed</text>
+<rect x="795" y="400" width="360" height="125" rx="14" fill="#F5F3FF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="831" cy="462.5" r="21" fill="#7C3AED"/>
+<g transform="translate(831,462.5) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M-9.5,-7 A2,2 0 0 1 -7.5,-9 H7.5 A2,2 0 0 1 9.5,-7 V3 A2,2 0 0 1 7.5,5 H-2 L-7,9 V5 H-7.5 A2,2 0 0 1 -9.5,3 Z"/></g>
+<text x="865" y="458.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">AI Chat</text>
+<text x="865" y="479.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">retrieve · generate · verify citations</text>
+<polyline points="780,300 780,346" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="719.25" y="311.0" width="121.5" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="780.0" y="327.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">in-process call</text>
+<rect x="380" y="620" width="390" height="80" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="416" cy="660.0" r="21" fill="#0D9488"/>
+<g transform="translate(416,660.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="-7" y="-7" width="14" height="14" rx="2"/><rect x="-3" y="-3" width="6" height="6"/><path d="M-3,-10 V-7 M3,-10 V-7 M-3,7 V10 M3,7 V10 M-10,-3 H-7 M-10,3 H-7 M7,-3 H10 M7,3 H10"/></g>
+<text x="450" y="656.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Local ML · ONNX</text>
+<text x="450" y="677.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">MiniLM embeddings · RapidOCR</text>
+<rect x="790" y="620" width="390" height="80" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="826" cy="660.0" r="21" fill="#475569"/>
+<g transform="translate(826,660.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="9.5"/><polyline points="0,-5.5 0,0 4,2.5"/></g>
+<text x="860" y="656.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Scheduler</text>
+<text x="860" y="677.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">hourly deadline reminders</text>
+<polyline points="575,550 575,616" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="528.05" y="571.0" width="93.9" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="575.0" y="587.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">embed · OCR</text>
+<polyline points="405,500 320,500 320,650 282,650" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#mD97706)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="255.8" y="563" width="128.4" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="320" y="579.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#D97706" text-anchor="middle">prompts · images</text>
+<rect x="1260" y="160" width="340" height="620" rx="20" fill="#F0FDFA" stroke="#0D9488" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1282" y="190" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12" font-weight="700" fill="#0D9488" text-anchor="start" letter-spacing="1.6">DATA</text>
+<rect x="1282" y="220" width="296" height="80" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="1318" cy="260.0" r="21" fill="#0D9488"/>
+<g transform="translate(1318,260.0) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M-10,-6 V7 A1.5,1.5 0 0 0 -8.5,8.5 H8.5 A1.5,1.5 0 0 0 10,7 V-3 A1.5,1.5 0 0 0 8.5,-4.5 H0 L-2.5,-7.5 H-8.5 A1.5,1.5 0 0 0 -10,-6 Z"/></g>
+<text x="1352" y="256.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">Object storage</text>
+<text x="1352" y="277.0" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">uploaded files · R2-ready port</text>
+<rect x="1282" y="380" width="296" height="230" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="1318" cy="424" r="21" fill="#0D9488"/>
+<g transform="translate(1318,424) scale(0.95)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="0" cy="-6.5" rx="8.5" ry="3.2"/><path d="M-8.5,-6.5 V6.5 C-8.5,10.8 8.5,10.8 8.5,6.5 V-6.5"/><path d="M-8.5,0 C-8.5,4.3 8.5,4.3 8.5,0"/></g>
+<text x="1352" y="420" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="16.5" font-weight="650" fill="#0F172A" text-anchor="start">PostgreSQL 16</text>
+<text x="1352" y="441" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">+ pgvector · full-text</text>
+<line x1="1302" y1="470" x2="1558" y2="470" stroke="#E2E8F0"/>
+<text x="1306" y="500" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13.2" font-weight="400" fill="#64748B" text-anchor="start">•  clients · matters · deadlines</text>
+<text x="1306" y="526" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13.2" font-weight="400" fill="#64748B" text-anchor="start">•  documents · chunks · vector(384)</text>
+<text x="1306" y="552" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13.2" font-weight="400" fill="#64748B" text-anchor="start">•  chat history · citations</text>
+<text x="1306" y="578" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="13.2" font-weight="400" fill="#64748B" text-anchor="start">•  firm-scoped rows</text>
+<polyline points="1180,245 1278,245" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1202.75" y="233.0" width="52.5" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1229.0" y="249.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">files</text>
+<polyline points="1180,285 1230,285 1230,410 1278,410" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1210.65" y="333" width="38.7" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1230" y="349.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">SQL</text>
+<polyline points="1180,462 1278,462" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1168.25" y="450.0" width="121.5" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1229.0" y="466.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">chunks · search</text>
+<polyline points="1180,660 1230,660 1230,580 1278,580" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#m94A3B8)" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1207.2" y="608" width="45.6" height="24" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1230" y="624.5" font-family="'Segoe UI', 'Inter', system-ui, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748B" text-anchor="middle">rows</text></svg>

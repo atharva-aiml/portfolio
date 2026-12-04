@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 5 · Document → JSON</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.stage{aspect-ratio:auto;height:424px;display:grid;grid-template-columns:1.08fr 1fr;gap:12px;overflow:visible}
+.doc{position:relative;background:#fffdf8;border:1px solid var(--line);border-radius:3px;padding:16px 16px;box-shadow:0 14px 30px -20px rgba(0,0,0,.35);transform:rotate(-.8deg);overflow:hidden;font-size:11px;color:#3b3833;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 1px,transparent 1px 3px)}
+.doc h5{font-family:var(--serif);font-weight:400;font-size:22px;color:#141414;margin-bottom:2px}
+.doc .sub{font-family:var(--mono);font-size:9px;color:var(--mute);margin-bottom:10px}
+.doc .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dotted #e4ddcd}
+.doc .lab{color:#8a8478}
+.f{position:relative;padding:0 3px;border-radius:2px;transition:background .2s}
+.f.box{outline:1.5px solid #e8452c;outline-offset:1px;background:rgba(232,69,44,.06)}
+.f.link{background:#ffe08a}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:10px}
+.doc td,.doc th{text-align:left;padding:3px 2px;border-bottom:1px solid #eee6d6}
+.doc th{font-weight:500;color:#8a8478}
+.beam{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(rgba(232,69,44,0),rgba(232,69,44,.18) 70%,rgba(232,69,44,.7) 72%,rgba(232,69,44,0) 74%);pointer-events:none;opacity:0}
+.json{background:#141414;color:#e9e4d8;border-radius:4px;padding:12px 12px;font-family:var(--mono);font-size:11.5px;line-height:1.75;overflow:hidden;position:relative}
+.json .k{color:#ffb3a6}.json .v{color:#f4f1ea}.json .v.pending{color:#5c5850}.json .n{color:#9ad1ff}
+.json .ln{display:flex;justify-content:space-between;gap:6px;border-radius:2px;padding:0 4px;cursor:default}
+.json .ln.link{background:#3a3020}
+.json .ck{color:#4ade80;opacity:0}
+.json .ck.bad{color:#ff8a7a}
+.status{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px}
+.status b{color:var(--ok);font-weight:500}
+.fly{position:fixed;left:0;top:0;z-index:20;font-family:var(--mono);font-size:11px;background:#ffe08a;color:#141414;padding:0 4px;border-radius:2px;pointer-events:none;white-space:nowrap}
+</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · document intelligence pipeline</span><span>OCR → retrieve → LLM → <b>schema</b></span></div>
+  <div class="stage"><div class="doc" id="doc"><div class="beam" id="beam"></div><div id="docbody"></div></div><div class="json" id="json" aria-live="polite"></div></div>
+  <div class="status"><span id="st1">waiting for document…</span><span id="st2"></span></div>
+  <div class="controls"><button class="chip" data-doc="invoice" aria-pressed="true">Invoice (TCS-style)</button><button class="chip" data-doc="contract">Legal contract</button><button class="chip" id="again">↻ Re-extract</button></div>
+  <p class="caption"><b>Hover</b> a JSON field to find its source on the page, or a highlighted field to find its JSON.</p>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(5);
+const { REDUCE } = H;
+const DOCS = {
+  invoice: { schema: 'Invoice', html: `<h5>Tax Invoice</h5><div class="sub">Northwind Components Pvt. Ltd. · scanned page 1/1</div>
+    <div class="row"><span class="lab">Invoice no.</span><span class="f" data-k="invoice_no">NWC/24-25/0871</span></div>
+    <div class="row"><span class="lab">Invoice date</span><span class="f" data-k="date">14-03-2025</span></div>
+    <div class="row"><span class="lab">Vendor GSTIN</span><span class="f" data-k="gstin">27AAACN4521K1Z8</span></div>
+    <div class="row"><span class="lab">PO reference</span><span class="f" data-k="po">PO-55120</span></div>
+    <table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr><tr><td>Bearing 6204-ZZ</td><td>120</td><td>₹ 21,600</td></tr><tr><td>Seal kit SK-40</td><td>40</td><td>₹ 9,800</td></tr><tr><td>Freight</td><td>1</td><td>₹ 1,450</td></tr></table>
+    <div class="row"><span class="lab">Line items</span><span class="f" data-k="items">3</span></div>
+    <div class="row"><span class="lab">Subtotal</span><span class="f" data-k="subtotal">₹ 32,850.00</span></div>
+    <div class="row"><span class="lab">GST 18%</span><span class="f" data-k="tax">₹ 5,913.00</span></div>
+    <div class="row"><span class="lab"><b>Total due</b></span><span class="f" data-k="total"><b>₹ 38,763.00</b></span></div>
+    <div class="row"><span class="lab">Due date</span><span class="f" data-k="due">13-04-2025</span></div>`,
+    out: { invoice_no: '"NWC/24-25/0871"', date: '"2025-03-14"', gstin: '"27AAACN4521K1Z8"', po: '"PO-55120"', items: '3', subtotal: '32850.00', tax: '5913.00', total: '38763.00', due: '"2025-04-13"' } },
+  contract: { schema: 'ContractTerms', html: `<h5>Master Services Agreement</h5><div class="sub">scanned · clause extract · page 1/14</div>
+    <p style="margin-bottom:6px">This Agreement is entered into between <span class="f" data-k="party_a">Acme Analytics LLP</span> ("Client") and <span class="f" data-k="party_b">Orbit Data Systems Ltd.</span> ("Provider"), effective <span class="f" data-k="effective">1 April 2025</span>.</p>
+    <p style="margin-bottom:6px">§4.1 The initial term shall be <span class="f" data-k="term_months">twenty-four (24) months</span>, renewing automatically unless terminated.</p>
+    <p style="margin-bottom:6px">§9.2 Either party may terminate with <span class="f" data-k="notice_days">sixty (60) days'</span> written notice.</p>
+    <p style="margin-bottom:6px">§11 Aggregate liability shall not exceed <span class="f" data-k="liability_cap">₹ 50,00,000</span>.</p>
+    <p>§14 Governed by the laws of <span class="f" data-k="law">India</span>; courts at <span class="f" data-k="venue">Pune</span>.</p>`,
+    out: { party_a: '"Acme Analytics LLP"', party_b: '"Orbit Data Systems Ltd."', effective: '"2025-04-01"', term_months: '24', notice_days: '60', liability_cap: '5000000', law: '"India"', venue: '"Pune"' } } };
+let cur = 'invoice', tl;
+const json = H.$('#json'), body = H.$('#docbody');
+function link(k, on) { H.$$(`.f[data-k="${k}"]`).forEach(f => f.classList.toggle('link', on)); H.$$(`.ln[data-k="${k}"]`).forEach(l => l.classList.toggle('link', on)); }
+function load(name) {
+  cur = name; const D = DOCS[name]; tl && tl.kill(); H.$$('.fly').forEach(f => f.remove());
+  H.$$('[data-doc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.doc === name));
+  body.innerHTML = D.html;
+  const keys = Object.keys(D.out);
+  json.innerHTML = `<div><span class="n">${D.schema}</span> = {</div>` + keys.map(k => `<div class="ln" data-k="${k}"><span>&nbsp;&nbsp;<span class="k">"${k}"</span>: <span class="v pending">…</span>,</span><span class="ck">✓</span></div>`).join('') + '<div>}</div>';
+  H.$$('.f, .ln').forEach(el => { el.onmouseenter = () => link(el.dataset.k, true); el.onmouseleave = () => link(el.dataset.k, false); });
+  H.$('#st1').textContent = 'OCR · reading layout…'; H.$('#st2').textContent = '';
+  const doc = H.$('#doc'), fields = H.$$('.f', body), beam = H.$('#beam'), dh = doc.clientHeight;
+  const tStart = performance.now(), D2 = REDUCE ? 0 : 1;
+  tl = gsap.timeline();
+  tl.fromTo('#doc', { opacity: 0, y: 16, rotation: -3 }, { opacity: 1, y: 0, rotation: -.8, duration: .5 * D2 })
+    .set(beam, { opacity: 1, y: -46 })
+    .to(beam, { y: dh, duration: 2.2 * D2, ease: 'none' }, '+=.1');
+  const beamStart = tl.duration() - 2.2 * D2;
+  fields.forEach((f, i) => {
+    const at = beamStart + (f.offsetTop / dh) * 2.2 * D2;
+    tl.add(() => { f.classList.add('box'); fly(f, keys.indexOf(f.dataset.k)); H.$('#st1').textContent = `detected ${i + 1}/${fields.length} fields`; }, at);
+  });
+  tl.set(beam, { opacity: 0 })
+    .add(() => H.$('#st1').textContent = `LLM → JSON · validating with ${D.schema}…`)
+    .to('.ck', { opacity: 1, stagger: .07 * D2, duration: .2 })
+    .add(() => { H.$('#st1').textContent = `${keys.length}/${keys.length} fields valid`; H.$('#st2').innerHTML = `schema <b>✓ passed</b> · ${Math.round(performance.now() - tStart)} ms`; });
+}
+function fly(f, row) {
+  const D = DOCS[cur], k = f.dataset.k, ln = H.$$('.ln')[row], target = ln.querySelector('.v');
+  const a = f.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const go = () => { target.classList.remove('pending'); H.scramble(target, D.out[k], .35); };
+  if (REDUCE) return go();
+  const clone = document.createElement('div'); clone.className = 'fly'; clone.textContent = f.textContent; document.body.appendChild(clone);
+  gsap.fromTo(clone, { x: a.left, y: a.top, scale: 1 }, { x: b.left, y: b.top, scale: .9, duration: .55, ease: 'power3.inOut', onComplete: () => { clone.remove(); go(); gsap.fromTo(ln, { backgroundColor: '#5a4a20' }, { backgroundColor: 'rgba(0,0,0,0)', duration: .6 }); } });
+}
+H.$$('[data-doc]').forEach(b => b.onclick = () => load(b.dataset.doc));
+H.$('#again').onclick = () => load(cur);
+setTimeout(() => load('invoice'), REDUCE ? 0 : 900);
+</script></body></html>

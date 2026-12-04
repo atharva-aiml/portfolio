@@ -1,0 +1,580 @@
+{
+  "_note": "All portfolio content lives here. Replace every [bracketed] value with your real details. Only include metrics you can verify.",
+  "profile": {
+    "firstName": "Atharva",
+    "lastName": "Patil",
+    "title": "AI Engineer",
+    "subtitle": "Building Intelligent Systems",
+    "lede": "Engineering production-oriented AI systems that turn real-world business problems into intelligent, AI-powered solutions.",
+    "specs": [
+      ["specializes", "LLM applications · RAG systems · Agentic AI · Intelligent automation"],
+      ["architecture", "Modular AI systems · Scalable backend infrastructure · API-driven architectures"],
+      ["practice", "Evaluation-first AI engineering · Production-oriented development · Reliable AI workflows"]
+    ],
+    "resumeUrl": "/Atharva_Patil_AI_Resume.pdf",
+    "email": "atharvap1509@gmail.com",
+    "location": "Pune, India",
+    "availability": "Open to AI Engineer roles",
+    "links": [
+      { "label": "email", "handle": "atharvap1509@gmail.com", "url": "mailto:atharvap1509@gmail.com" },
+      { "label": "linkedin", "handle": "/in/atharva-patil-51b565200", "url": "https://www.linkedin.com/in/atharva-patil-51b565200/" },
+      { "label": "github", "handle": "@atharva-aiml", "url": "https://github.com/atharva-aiml?tab=repositories" }
+    ]
+  },
+  "aboutQuote": "I care about what happens after the prototype — reliability, scalability, performance, and real-world impact;what it does under real traffic, with real users, on a real budget.",
+  "aboutHeading": { "before": "An engineer building AI for the ", "em": "real world", "after": "." },
+  "about": [
+    { "k": "1.1 Who I am", "title": "The journey", "body": [
+      "My curiosity led me into Machine Learning, Generative AI, and LLM engineering. I started building hands-on projects involving predictive models, RAG-based knowledge systems, document intelligence, and AI-powered workflows.",
+      "Today, I work at the intersection of AI and software engineering — designing intelligent systems that combine LLMs, retrieval architectures, agentic workflows, and robust backend infrastructure.",
+      "I believe the future isn't just about building applications with AI, but engineering systems that can reason, retrieve, orchestrate, and solve meaningful real-world problems."
+    ] },
+    { "k": "1.2 What I build", "title": "Intelligent systems", "body": "AI-powered applications designed to solve real-world problems: context-aware assistants, RAG pipelines, intelligent document processing, and agentic workflows that combine LLM reasoning with tools, data, and external systems." },
+    { "k": "1.3 What I focus on", "title": "AI × Engineering", "body": "Building reliable AI systems through thoughtful architecture, efficient retrieval, modular design, and evaluation-driven development. I focus on moving beyond prototypes toward scalable, maintainable solutions where accuracy, latency, cost, and reliability matter." }
+  ],
+  "projects": [
+    {
+      "id": "legal-ai",
+      "liveUrl": "https://legal-ai-atharva.vercel.app/",
+      "title": "Legal AI Assistant",
+      "summary": "A document-grounded AI case-management platform that helps lawyers retrieve case facts, understand complex legal documents, and manage matter-specific knowledge.",
+      "tags": ["RAG", "Hybrid retrieval", "Citation validation", "FastAPI", "pgvector"],
+      "diagrams": [
+        { "id": "system", "kicker": "System architecture", "short": "System", "title": "High-level architecture", "caption": "UI-only frontend · one FastAPI backend (auth, CRUD and AI in-process) · Postgres + pgvector", "src": "/arch/legal-ai/01-system.webp", "thumb": "/arch/legal-ai/01-system-thumb.webp", "download": "/arch/legal-ai/01-system.jpg", "w": 3280, "h": 1640 },
+        { "id": "ingestion", "kicker": "Document ingestion", "short": "Ingestion", "title": "From upload to searchable, citable chunks", "caption": "Runs once per document on a background thread — the upload request returns immediately.", "src": "/arch/legal-ai/02-ingestion.webp", "thumb": "/arch/legal-ai/02-ingestion-thumb.webp", "download": "/arch/legal-ai/02-ingestion.jpg", "w": 3280, "h": 1480 },
+        { "id": "retrieval", "kicker": "Query pipeline · Retrieval", "short": "Retrieval", "title": "Two retrieval paths, chosen by the size of the case", "caption": "Small cases send every chunk to the model; large ones use exact + hybrid search with a relevance gate.", "src": "/arch/legal-ai/03-retrieval.webp", "thumb": "/arch/legal-ai/03-retrieval-thumb.webp", "download": "/arch/legal-ai/03-retrieval.jpg", "w": 3280, "h": 2000 },
+        { "id": "grounding", "kicker": "Generation & grounding", "short": "Grounding", "title": "Every sentence must cite a real source — enforced in code", "caption": "The model's citations are verified after generation, never trusted. An uncited answer cannot be saved.", "src": "/arch/legal-ai/04-grounding.webp", "thumb": "/arch/legal-ai/04-grounding-thumb.webp", "download": "/arch/legal-ai/04-grounding.jpg", "w": 3280, "h": 1560 }
+      ],
+      "chart": { "type": "bars", "label": "measured results", "color": "acc", "bars": [
+        { "k": "Chat response latency ↓", "before": 10, "after": 1.5, "afterHi": 2, "max": 10, "b": "~10 s", "a": "1.5–2 s" },
+        { "k": "60-page ingestion ↓", "before": 300, "after": 36, "max": 300, "b": ">300 s", "a": "36 s" },
+        { "k": "Chronology events ↑", "before": 22.2, "after": 100, "max": 100, "b": "2/9", "a": "14/14" },
+        { "k": "OCR word recall ↑", "before": 27.7, "after": 94.1, "max": 100, "b": "27.7%", "a": "94.1%" }
+      ] },
+      "abstract": "A document-grounded AI case-management platform that helps lawyers retrieve case facts, understand complex legal documents, and manage matter-specific knowledge. Improved complete-chronology retrieval from 2/9 to 14/14 events, with every generated claim required to have a verifiable source citation.",
+      "sections": [
+        { "h": "Problem statement", "body": "Legal knowledge is scattered across PDFs, emails, folders, and paper records. Lawyers spend significant time manually searching case documents, tracking deadlines, and reconstructing case histories. Generic chatbots introduce additional risk by generating unsupported legal information." },
+        { "h": "Why the problem matters", "body": [
+          { "list": [
+            "Time: Manual document review takes time away from billable legal work.",
+            "Risk: Missed deadlines and inaccurate legal facts can have serious consequences.",
+            "Knowledge loss: Archived matters and past case knowledge are difficult to reuse.",
+            "Trust: Legal answers must be traceable to actual documents, not model assumptions."
+          ] },
+          { "note": "Actual lawyer time savings have not yet been measured." }
+        ] },
+        { "h": "Solution overview", "body": "Built a full-stack legal case-management platform with a matter-specific AI assistant. It processes PDFs, DOCX files, scanned documents, tables, and images while preserving document structure. Small matters use full-context retrieval; larger matters use hybrid vector and keyword retrieval with Reciprocal Rank Fusion (RRF). Sentence-level citation validation, relevance gates, and refusal rules prevent unsupported answers from being presented as verified facts." },
+        { "h": "System architecture", "body": [
+          "One FastAPI process handles auth, CRUD and AI in-process, behind a UI-only Next.js frontend, with PostgreSQL + pgvector as the single data store. The four diagrams below follow a document from upload to a cited answer.",
+          { "diagrams": true }
+        ] },
+        { "h": "Technology choices & reasoning", "body": [
+          { "table": { "head": ["Component", "Technology", "Reason"], "rows": [
+            ["LLM", "Gemini Flash Lite", "Low-cost inference"],
+            ["Backend", "FastAPI", "Unified Python AI and application backend"],
+            ["Vector store", "PostgreSQL + pgvector", "Unified relational, vector and keyword search"],
+            ["Embeddings", "all-MiniLM-L6-v2", "Local, lightweight embeddings"],
+            ["OCR", "RapidOCR", "Better measured word recall"],
+            ["Frontend", "Next.js 15", "UI-only architecture"],
+            ["Document parsing", "PyMuPDF / pdfplumber / python-docx", "Structure-aware extraction"]
+          ] } },
+          { "callout": { "label": "Key trade-off", "text": "Chose PostgreSQL over a separate vector database to reduce infrastructure complexity. Replaced PyTorch-based embeddings with ONNX Runtime to reduce memory consumption from 470 MB to 206 MB." } }
+        ] },
+        { "h": "Challenges & trade-offs", "body": [
+          { "list": [
+            "Retrieval completeness: Standard top-8 RAG recovered only 2/9 chronology events. Introduced full-context retrieval for smaller matters.",
+            "Context limits: Established a 400K-character threshold to balance completeness, token limits and latency.",
+            "Hallucination control: Implemented relevance thresholds, sentence-level citation validation, corrective regeneration and database-level citation enforcement.",
+            "Chunking accuracy: Reworked chunking around page, section, table and image boundaries to prevent silent embedding truncation.",
+            "Cost vs privacy: Used the free Gemini tier for testing, but paid-tier inference is required before processing real privileged client data."
+          ] }
+        ] },
+        { "h": "Implementation details", "body": [
+          { "list": [
+            "Built modular domain, application, infrastructure and web layers.",
+            "Implemented hybrid retrieval using vector search, PostgreSQL full-text search and Reciprocal Rank Fusion.",
+            "Added exact page, section, table and image identifier lookup.",
+            "Preserved page numbers, heading breadcrumbs, chunk types and source metadata.",
+            "Implemented firm-level data isolation and citation validation at the persistence layer.",
+            "Added automated tests using in-memory fakes and real PostgreSQL integration tests."
+          ] }
+        ] },
+        { "h": "Evaluation & measurable results", "body": [
+          { "kicker": "Verified before / after results", "compare": true, "table": { "head": ["Metric", "Before", "After"], "rows": [
+            ["Chronology event retrieval", "2/9", "14/14"],
+            ["Embedding truncation", "45–100%", "0/418"],
+            ["OCR word recall", "27.7%", "94.1%"],
+            ["DOCX page mapping", "0/128", "128/128"],
+            ["60-page document ingestion", ">300 s", "36 s"],
+            ["Chat response latency", "~10 s", "1.5–2 s"],
+            ["Embedding memory", "470 MB", "206 MB"],
+            ["Automated tests", "—", "315 tests"]
+          ] } },
+          "Additional results:",
+          { "list": [
+            "12/12 exact-identifier retrieval tests passed with zero false positives.",
+            "83K-token full-context response completed in 4.8 s.",
+            "Backend image reduced from approximately 1.7 GB to 0.69 GB unpacked."
+          ] },
+          { "note": "Evaluation used automated tests, real test documents and targeted before/after measurements. No formal labeled benchmark or lawyer user study has been completed." }
+        ] },
+        { "h": "What I would improve next", "body": [
+          { "ol": [
+            "Evaluation framework: Build a labeled benchmark measuring citation precision, answer completeness and refusal accuracy.",
+            "Privacy: Move to a paid, no-training LLM provider before real client data processing.",
+            "Scalable ingestion: Introduce durable background job queues with retries.",
+            "Advanced retrieval: Add HNSW indexing, cross-encoder reranking and map-reduce retrieval.",
+            "Citation precision: Introduce clause-level, exhibit and annexure references.",
+            "Production readiness: Complete deployment, persistent object storage and real email reminders.",
+            "User validation: Conduct usability studies with practising lawyers to measure actual time saved."
+          ] }
+        ] }
+      ]
+    },
+    {
+      "id": "disa",
+      "liveUrl": "https://disa-ai-atharva.vercel.app/",
+      "title": "DISA — Drug Interaction Safety Assistant",
+      "summary": "A conversational medication-safety platform that identifies drug interactions, allergy conflicts, and disease contraindications using a Neo4j knowledge graph.",
+      "tags": ["Knowledge graph", "Neo4j", "LLM grounding", "Node.js", "React"],
+      "diagrams": [
+        { "id": "system", "kicker": "DISA · System architecture", "short": "System", "title": "Drug Interaction Safety Assistant — system architecture", "caption": "The LLM reads and writes language, the knowledge graph supplies every clinical fact. React web app → Cloud Run API (seven-step orchestrator) → Neo4j AuraDB, with Groq-hosted gpt-oss-20b for extraction and gpt-oss-120b for grounded answers.", "src": "/arch/disa/01-system.webp", "thumb": "/arch/disa/01-system-thumb.webp", "download": "/arch/disa/01-system.jpg", "w": 3800, "h": 2120 }
+      ],
+      "chart": { "type": "bars", "label": "measured results", "color": "acc2", "bars": [
+        { "k": "Risk-check p95 ↓", "before": 3420, "after": 259.9, "max": 3420, "b": "3,420 ms", "a": "259.9 ms" },
+        { "k": "Risk-check p50 ↓", "before": 1180, "after": 120.9, "max": 1180, "b": "1,180 ms", "a": "120.9 ms" },
+        { "k": "Graph view load ↓", "before": 2100, "beforeHi": 3400, "after": 465, "afterHi": 812, "max": 3400, "b": "2,100–3,400 ms", "a": "465–812 ms" },
+        { "k": "Graph rendering ↓", "before": 410, "after": 93, "max": 410, "b": "~410 ms", "a": "~93 ms" }
+      ] },
+      "abstract": "A conversational medication-safety platform that identifies drug interactions, allergy conflicts, and disease contraindications using a Neo4j knowledge graph. Under load testing with 50K drugs and 500K interaction edges, a 20-medication risk check achieved 259.9 ms p95 latency, against a 2-second target.",
+      "sections": [
+        { "h": "Problem statement", "body": "Medication safety checks require connecting multiple relationships between medications, allergies, and medical conditions. Traditional relational systems rely on complex joins, while generic interaction checkers often produce noisy alerts without explaining why a risk exists." },
+        { "h": "Why the problem matters", "body": [
+          { "list": [
+            "Patients: Undetected drug interactions can create serious safety risks.",
+            "Clinicians and pharmacists: Excessive or unexplained alerts contribute to alert fatigue.",
+            "Healthcare teams: Complex relational queries make new clinical relationships expensive to implement.",
+            "AI reliability: Ungrounded LLM responses can invent or overlook medication risks."
+          ] }
+        ] },
+        { "h": "Solution overview", "body": "Built DISA, a full-stack conversational medication-safety assistant supporting text, voice, structured forms, and prescription PDF uploads. An LLM extracts structured medication and patient information, which is matched against a drug catalog before three Neo4j graph traversals identify drug–drug interactions, drug–allergen conflicts, and drug–disease contraindications. Each identified risk is backed by an actual graph path. A separate LLM converts verified findings into plain-English explanations, while deterministic safety guards handle emergencies and unsupported requests." },
+        { "h": "System architecture", "body": [
+          "The LLM reads and writes language; the knowledge graph supplies every clinical fact. One chat turn flows through a seven-step orchestrator, where only the Neo4j graph can produce risk facts.",
+          { "diagrams": true }
+        ] },
+        { "h": "Technology choices & reasoning", "body": [
+          { "table": { "head": ["Component", "Technology", "Reason"], "rows": [
+            ["Knowledge database", "Neo4j 5", "Native relationship traversal and explainable graph paths"],
+            ["LLM inference", "Groq + gpt-oss-20b/120b", "Separate extraction and answer-generation workloads"],
+            ["Backend", "Node.js 20 + Express", "Lightweight API and streaming"],
+            ["Frontend", "React 18", "Interactive conversational interface"],
+            ["Graph visualization", "Cytoscape.js", "Efficient typed relationship visualization"],
+            ["PDF processing", "pdfjs-dist", "Resilience to damaged PDF structures"],
+            ["Monorepo", "TypeScript + pnpm", "Shared type contracts across API and UI"]
+          ] } },
+          { "callout": { "label": "Key architectural decision", "text": "Chose a graph database over a vector database because medication safety depends on explicit relationships, not semantic similarity. Used two different LLM sizes to separate structured extraction from natural-language answer generation." } }
+        ] },
+        { "h": "Challenges & trade-offs", "body": [
+          { "list": [
+            "Hallucination control: Treated the LLM as an untrusted explanation layer. It receives only graph-verified facts.",
+            "Drug-name ambiguity: Exact matches resolve automatically; uncertain matches require user confirmation.",
+            "Incomplete patient information: Introduced an intake gate to collect missing allergies and conditions before concluding.",
+            "Emergency handling: Critical symptoms bypass the LLM and trigger deterministic escalation messages.",
+            "Latency: Parallelized catalog reads with extraction, used a smaller extraction model, and streamed responses.",
+            "Data integrity: Stored interactions as complete graph relationships instead of splitting knowledge into vector chunks."
+          ] }
+        ] },
+        { "h": "Implementation details", "body": [
+          { "list": [
+            "Developed a seven-step conversational pipeline with deterministic safety checks.",
+            "Implemented three Cypher traversal categories: drug–drug interactions, drug–allergen conflicts, and drug–disease contraindications.",
+            "Added exact graph-path provenance and assertGroundedInPath validation.",
+            "Unified text, voice, form, and PDF inputs into a common chat-processing pipeline.",
+            "Implemented asynchronous CSV ingestion with PII screening, schema validation, progress tracking and idempotent Neo4j MERGE.",
+            "Built streamed NDJSON responses with safe message persistence.",
+            "Added database constraints to enforce data integrity and preserve historical risk paths."
+          ] }
+        ] },
+        { "h": "Evaluation & measurable results", "body": [
+          { "kicker": "Before / after performance results", "compare": true, "table": { "head": ["Metric", "Before", "After"], "rows": [
+            ["Drug nodes tested", "—", "50K"],
+            ["Interaction edges", "—", "500K"],
+            ["Medications per risk check", "—", "20"],
+            ["Risk-check p50 latency", "1,180 ms", "120.9 ms"],
+            ["Risk-check p95 latency", "3,420 ms", "259.9 ms"],
+            ["Graph visualization load", "2,100–3,400 ms", "465–812 ms"],
+            ["Automated tests", "—", "374"],
+            ["Cytoscape grid rendering (50 nodes)", "~410 ms", "~93 ms"],
+            ["Risk-check latency target", "—", "2,000 ms"]
+          ] } },
+          "Additional validation:",
+          { "list": [
+            "Database constraints successfully rejected duplicate relationship IDs at 500K+ edges.",
+            "Verified severe interaction detection using Warfarin + Aspirin.",
+            "Tested typo confirmation, emergency escalation, patient profile corrections, and general-information labelling.",
+            "Graph visualization remained within the 1-second target."
+          ] },
+          { "note": "Performance testing used a synthetic graph dataset. These results demonstrate technical performance, not clinical validation or proven patient-outcome improvements." }
+        ] },
+        { "h": "What I would improve next", "body": [
+          { "ol": [
+            "Formal LLM evaluation: Create a labelled dataset to measure extraction precision, recall, intake accuracy and grounding violations.",
+            "Real medication knowledge: Replace the curated demo catalog with a licensed or public drug dataset and validate recall against known dangerous interactions.",
+            "Multi-hop reasoning: Support more complex paths across patients, medications, side effects and interacting drugs.",
+            "Automated integration testing: Add disposable Neo4j environments and Playwright end-to-end tests in CI.",
+            "Dosage-aware risk analysis: Incorporate dosage-dependent severity and caregiver profiles.",
+            "Cold-start optimization: Introduce deployment warm-up queries to eliminate the initial database latency penalty."
+          ] }
+        ] }
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "company": "i2e Consulting",
+      "title": "AI Developer",
+      "start": "July 2026",
+      "end": "Present",
+      "responsibilities": [
+        "Architect and develop LangGraph-based AI agents with tool usage, memory, and planning capabilities for enterprise workflow automation."
+      ],
+      "projects": [
+        {
+          "name": "AI-Augmented DIP Reporting",
+          "client": "Pfizer",
+          "summary": "A multi-agent platform that automates the clinical data review lifecycle, from a plain-English request to a signed specification, runnable SQL and a validation package.",
+          "groups": [
+            {
+              "h": "Architecture & orchestration",
+              "items": [
+                "Architected a multi-agent LangGraph platform of four agents (Design, Technical Specification, Code, Validation), each with its own orchestrator and subagents, tool use, persistent checkpoint memory and human approval gates.",
+                "Built orchestration and routing logic that picks the right subagent from reviewer feedback (rules, then keywords, then an LLM).",
+                "Built the Technical Specification agent as an eight-stage sequential pipeline (T0–T4 with logic design and retrieval), with versioned, fingerprinted prompts, evidence-gap tracking, token budgets and an accuracy harness that scores output against golden Data Reviews."
+              ]
+            },
+            {
+              "h": "Document processing & structured extraction",
+              "items": [
+                "Developed structured-extraction and document-processing tools using LangChain, Pydantic output contracts and Python, parsing report specs (Excel), Analysis Support Briefs (PDF), study design metadata and PMDR/SRDM/GPDIP warehouse metadata.",
+                "Generated typed logic models and Dirty/Clean UAT test scripts into the RCC-FM07 Excel template, with code-based validators and bounded retry loops."
+              ]
+            },
+            {
+              "h": "Guardrails, security & compliance",
+              "items": [
+                "Implemented a guardrails layer with prompt-injection, PII and secret screening, pseudonymisation before model calls and per-user rate limits.",
+                "Added role-based approvals, encrypted storage and a hash-chained, tamper-evident audit trail to support 21 CFR Part 11-style controls."
+              ]
+            },
+            {
+              "h": "Deployment & CI/CD",
+              "items": [
+                "Deployed on Databricks Apps via a Databricks Asset Bundle, using a service principal, Unity Catalog and SQL warehouse access, with Databricks AI Gateway for model serving.",
+                "Built provider-agnostic LangChain clients (Databricks, Anthropic, OpenAI) so models can be switched without code changes.",
+                "Set up a GitHub Actions CI/CD pipeline that runs compile checks, linting, tests, a frontend build and bundle validation before auto-deploying to the dev and prod targets."
+              ]
+            }
+          ],
+          "impact": [
+            "Achieved 70%+ automation in complex client workflow.",
+            "Enabled semantic retrieval across large client data on databricks."
+          ],
+          "tech": [
+            "LangGraph",
+            "LangChain",
+            "Pydantic",
+            "Python",
+            "Databricks",
+            "Unity Catalog",
+            "GitHub Actions"
+          ]
+        }
+      ],
+      "tech": [
+        "Python",
+        "LangGraph",
+        "LangChain",
+        "Pydantic",
+        "FastAPI",
+        "FAISS",
+        "Pinecone",
+        "Databricks",
+        "GCP",
+        "GitHub Actions",
+        "LLMs",
+        "RAG"
+      ]
+    },
+    {
+      "company": "Tata Consultancy Services (TCS)",
+      "title": "AI Developer",
+      "start": "August 2024",
+      "end": "July 2026",
+      "responsibilities": [
+        "Develop intelligent document extraction pipelines integrating OCR, semantic retrieval, and LLM-based validation.",
+        "Build secure enterprise knowledge assistants using document ingestion, embeddings, and vector-based retrieval."
+      ],
+      "projects": [
+        {
+          "name": "Agentic AI Co-Worker for Multimodal Data Processing",
+          "period": "July 2026 – Present",
+          "summary": "LangGraph-based AI agents that automate enterprise document workflows across images, tables, video and structured data.",
+          "groups": [
+            {
+              "h": "Agents & multimodal tools",
+              "items": [
+                "Architected LangGraph-based AI agents with tool use, memory and planning, automating enterprise document workflows.",
+                "Built multimodal AI tools for image analysis, table parsing, video summarisation and structured data extraction using LLMs, LangChain and Python."
+              ]
+            },
+            {
+              "h": "Retrieval & serving",
+              "items": [
+                "Engineered scalable Retrieval-Augmented Generation (RAG) pipelines using FAISS and Pinecone, enabling real-time semantic search across 50K+ enterprise documents.",
+                "Developed async FastAPI microservices serving 50+ concurrent inference requests at under 20 s latency per document."
+              ]
+            },
+            {
+              "h": "Deployment",
+              "items": [
+                "Deployed containerised AI agents on GCP Cloud Run, enabling serverless scaling and production reliability."
+              ]
+            }
+          ],
+          "impact": [
+            "Real-time semantic search across 50K+ enterprise documents, with 50+ concurrent requests at under 20 s per document."
+          ],
+          "tech": [
+            "LangGraph",
+            "LangChain",
+            "Python",
+            "FAISS",
+            "Pinecone",
+            "FastAPI",
+            "GCP Cloud Run"
+          ]
+        },
+        {
+          "name": "Automated Invoice Extraction System",
+          "period": "August 2024 – July 2026",
+          "summary": "LLM-powered extraction of structured data from financial invoices, from PDF to validated JSON loaded into the ERP.",
+          "groups": [
+            {
+              "h": "Architecture & pipeline",
+              "items": [
+                "Designed an LLM-powered invoice processing architecture integrating OCR/ICR, RAG and GPT validation for structured financial document extraction.",
+                "Implemented the pipeline: PDF → Text Extraction → Semantic Retrieval → LLM Validation → Structured JSON Output."
+              ]
+            },
+            {
+              "h": "Validation & integration",
+              "items": [
+                "Applied Pydantic and JSON Schema validation to every extracted field.",
+                "Integrated SFTP ingestion pipelines with ERP systems (CIMMRA), enabling automated financial data ingestion."
+              ]
+            }
+          ],
+          "impact": [
+            "Achieved 98%+ field extraction accuracy.",
+            "Automated financial data ingestion from invoice PDFs into the ERP."
+          ],
+          "tech": [
+            "OCR/ICR",
+            "RAG",
+            "GPT",
+            "Pydantic",
+            "JSON Schema",
+            "SFTP",
+            "ERP Integration"
+          ]
+        }
+      ],
+      "contributions": [
+        "Supply Chain Knowledge Assistant: Built a secure conversational AI system enabling users to query SharePoint-based PDF, DOCX, PPTX, and Excel documents through semantic search.",
+        "Enterprise RAG Infrastructure: Implemented document chunking, Sentence Transformers-based embeddings, and in-memory FAISS vector search for efficient document retrieval.",
+        "Dynamic Agent Workflows: Developed LangChain-powered conversational flows with token-aware prompt formatting, configurable context windows, and customizable response structures.",
+        "Secure LLM Integration: Delivered a zero-disk-write document Q&A architecture to minimize persistent data exposure during enterprise document processing."
+      ],
+      "tech": [
+        "Python",
+        "LLMs",
+        "RAG",
+        "OCR/ICR",
+        "GPT",
+        "LangChain",
+        "Sentence Transformers",
+        "FAISS",
+        "Pydantic",
+        "ERP Integration"
+      ]
+    }
+  ],
+  "research": [
+    {
+      "id": "crowd-monitoring",
+      "title": "Crowd Monitoring and Alert System",
+      "journal": "Journal of Emerging Technologies and Innovative Research (JETIR)",
+      "journalShort": "JETIR",
+      "date": "April 2024",
+      "volume": "Volume 11, Issue 4",
+      "pages": "pp. f124–f128",
+      "issn": "ISSN 2349-5162",
+      "paperId": "JETIR24044515",
+      "type": "Peer-reviewed journal paper",
+      "authors": [
+        {
+          "name": "Atharva Patil",
+          "me": true
+        },
+        {
+          "name": "Sanket Kshirsagar"
+        },
+        {
+          "name": "Rushikesh Matele"
+        },
+        
+        {
+          "name": "Prof. B. B. Waghmode",
+          "role": "Guide"
+        }
+      ],
+      "affiliation": "SITS Narhe",
+      "summary": "A suspicious-activity and crowd monitoring system that analyses video with a convolutional neural network (CNN), tells normal crowd behaviour apart from suspicious activity, and raises an instant alert so security staff can respond quickly.",
+      "contributions": [
+        "Built a video pipeline of pre-processing, feature extraction and CNN classification (80% training / 20% testing split) to detect suspicious activity and crowds.",
+        "Crowd detection that reports crowd density and movement and flags anomalies such as sudden density changes.",
+        "Suspicious-activity detection on video input for threats such as fighting and robbery, and suspicious objects such as bombs, with instant alerts.",
+        "Desktop application in Python 3 with SQLite storage, including login and registration, built with data-privacy compliance in mind.",
+        "Reviewed prior work on CNN, ensemble-learning and UAV-based surveillance to shape the approach."
+      ],
+      "keywords": [
+        "Computer vision",
+        "CNN",
+        "Machine learning",
+        "Anomaly detection",
+        "Real-time monitoring",
+        "Python",
+        "SQLite"
+      ],
+      "pdf": "/research/crowd-monitoring/crowd-monitoring-alert-system.pdf",
+      "previews": [
+        {
+          "src": "/research/crowd-monitoring/page-1-thumb.webp",
+          "page": 1,
+          "label": "Title & abstract"
+        },
+        {
+          "src": "/research/crowd-monitoring/page-3-thumb.webp",
+          "page": 3,
+          "label": "System architecture"
+        },
+        {
+          "src": "/research/crowd-monitoring/page-4-thumb.webp",
+          "page": 4,
+          "label": "Detection screens"
+        }
+      ],
+      "w": 560,
+      "h": 792
+    }
+  ],
+  "achievements": [
+    {
+      "id": "tcs-ai-fridays",
+      "title": "AI Financial Regulation Assistant",
+      "award": "First Place",
+      "event": "TCS AI Hackathon · Season 2",
+      "eventNote": "TCS AI hackathon",
+      "date": "13 February 2026",
+      "place": "Mumbai",
+      "summary": "An AI assistant that answers questions on financial regulations by combining retrieval with LLM-based generation, with voice input and spoken answers.",
+      "points": [
+        "Designed the application using LangChain, vector databases, FastAPI, Streamlit and Python, integrating retrieval and LLM-based generation into an end-to-end AI workflow.",
+        "Added speech-to-text query input, voice synthesis for answers and chat export, improving accessibility."
+      ],
+      "tech": [
+        "LangChain",
+        "Vector databases",
+        "FastAPI",
+        "Streamlit",
+        "Python",
+        "Speech-to-text",
+        "Voice synthesis"
+      ],
+      "certificate": {
+        "src": "/achievements/tcs-ai-fridays-certificate-thumb.webp",
+        "full": "/achievements/tcs-ai-fridays-certificate.webp",
+        "w": 760,
+        "h": 536,
+        "alt": "TCS AI Fridays Season 2 certificate of achievement, awarded to Atharva Tukaram Patil for securing first place, 13 February 2026, Mumbai"
+      }
+    }
+  ],
+  "skills": [
+    { "name": "LangChain", "group": "AI Systems", "level": 0.9, "related": ["LangGraph", "RAG Pipelines", "Tool Calling"] },
+    { "name": "LangGraph", "group": "AI Systems", "level": 0.9, "related": ["Agentic AI", "LangChain", "Memory"] },
+    { "name": "LlamaIndex", "group": "AI Systems", "level": 0.7, "related": ["RAG Pipelines", "Document Chunking"] },
+    { "name": "Agentic AI", "group": "AI Systems", "level": 0.9, "related": ["LangGraph", "Tool Calling", "Memory"] },
+    { "name": "Tool Calling", "group": "AI Systems", "level": 0.88, "related": ["Agentic AI", "LangChain"] },
+    { "name": "Memory", "group": "AI Systems", "level": 0.82, "related": ["Agentic AI", "LangGraph"] },
+    { "name": "RAG Pipelines", "group": "AI Systems", "level": 0.92, "related": ["Hybrid Retrieval", "Dense Embeddings", "Reranking", "FAISS"] },
+    { "name": "Multimodal AI", "group": "AI Systems", "level": 0.8, "related": ["OCR", "GPT-4"] },
+    { "name": "PyTorch", "group": "Machine Learning", "level": 0.72, "related": ["Hugging Face Transformers", "Instruction Tuning"] },
+    { "name": "TensorFlow", "group": "Machine Learning", "level": 0.62, "related": ["Scikit-learn"] },
+    { "name": "Scikit-learn", "group": "Machine Learning", "level": 0.75, "related": ["PyTorch"] },
+    { "name": "Hugging Face Transformers", "group": "Machine Learning", "level": 0.78, "related": ["BERT", "LLaMA", "PyTorch"] },
+    { "name": "GPT-4", "group": "LLMs", "level": 0.9, "related": ["Prompt Engineering", "Tool Calling"] },
+    { "name": "LLaMA", "group": "LLMs", "level": 0.72, "related": ["Instruction Tuning", "Hugging Face Transformers"] },
+    { "name": "BERT", "group": "LLMs", "level": 0.7, "related": ["Dense Embeddings", "Reranking"] },
+    { "name": "Prompt Engineering", "group": "LLMs", "level": 0.92, "related": ["GPT-4", "AI Evaluation", "Guardrails"] },
+    { "name": "Instruction Tuning", "group": "LLMs", "level": 0.65, "related": ["LLaMA", "PyTorch"] },
+    { "name": "FAISS", "group": "Vector Search", "level": 0.88, "related": ["Dense Embeddings", "Semantic Search"] },
+    { "name": "Pinecone", "group": "Vector Search", "level": 0.82, "related": ["Metadata Filtering", "Semantic Search"] },
+    { "name": "ChromaDB", "group": "Vector Search", "level": 0.78, "related": ["Dense Embeddings"] },
+    { "name": "Semantic Retrieval", "group": "Vector Search", "level": 0.88, "related": ["Dense Embeddings", "Knowledge Retrieval"] },
+    { "name": "Dense Embeddings", "group": "Vector Search", "level": 0.85, "related": ["FAISS", "Semantic Search"] },
+    { "name": "Semantic Search", "group": "Vector Search", "level": 0.88, "related": ["Dense Embeddings", "Hybrid Retrieval"] },
+    { "name": "Hybrid Retrieval", "group": "Vector Search", "level": 0.85, "related": ["Reranking", "Semantic Search", "RAG Pipelines"] },
+    { "name": "Reranking", "group": "Vector Search", "level": 0.78, "related": ["Hybrid Retrieval", "BERT"] },
+    { "name": "Metadata Filtering", "group": "Vector Search", "level": 0.8, "related": ["Pinecone", "Hybrid Retrieval"] },
+    { "name": "Document Chunking", "group": "Vector Search", "level": 0.86, "related": ["OCR", "RAG Pipelines"] },
+    { "name": "OCR", "group": "Vector Search", "level": 0.82, "related": ["Document Chunking", "Multimodal AI"] },
+    { "name": "Knowledge Retrieval", "group": "Vector Search", "level": 0.84, "related": ["RAG Pipelines", "Semantic Retrieval"] },
+    { "name": "Python", "group": "Backend & Software Engineering", "level": 0.96, "related": ["FastAPI", "AsyncIO", "PyTorch"] },
+    { "name": "Java", "group": "Backend & Software Engineering", "level": 0.72, "related": ["Spring Boot", "Object-Oriented Design"] },
+    { "name": "Spring Boot", "group": "Backend & Software Engineering", "level": 0.68, "related": ["Java", "Microservices"] },
+    { "name": "FastAPI", "group": "Backend & Software Engineering", "level": 0.9, "related": ["Python", "REST APIs", "AsyncIO"] },
+    { "name": "REST APIs", "group": "Backend & Software Engineering", "level": 0.9, "related": ["API Design", "FastAPI"] },
+    { "name": "Microservices", "group": "Backend & Software Engineering", "level": 0.82, "related": ["Distributed Systems", "Message Queues"] },
+    { "name": "AsyncIO", "group": "Backend & Software Engineering", "level": 0.84, "related": ["Asynchronous Processing", "Concurrency"] },
+    { "name": "Concurrent Processing", "group": "Backend & Software Engineering", "level": 0.8, "related": ["Concurrency", "Parallelism"] },
+    { "name": "API Design", "group": "Backend & Software Engineering", "level": 0.84, "related": ["REST APIs", "Design Patterns"] },
+    { "name": "Object-Oriented Design", "group": "Backend & Software Engineering", "level": 0.82, "related": ["SOLID", "Design Patterns"] },
+    { "name": "SOLID", "group": "Backend & Software Engineering", "level": 0.78, "related": ["Object-Oriented Design"] },
+    { "name": "Design Patterns", "group": "Backend & Software Engineering", "level": 0.78, "related": ["SOLID", "Object-Oriented Design"] },
+    { "name": "Distributed Systems", "group": "Distributed & Event-Driven Systems", "level": 0.76, "related": ["Fault Tolerance", "Distributed Caching", "Microservices"] },
+    { "name": "Concurrency", "group": "Distributed & Event-Driven Systems", "level": 0.8, "related": ["Parallelism", "AsyncIO"] },
+    { "name": "Parallelism", "group": "Distributed & Event-Driven Systems", "level": 0.76, "related": ["Concurrency"] },
+    { "name": "Message Queues", "group": "Distributed & Event-Driven Systems", "level": 0.72, "related": ["Event-Driven Architecture", "Idempotency"] },
+    { "name": "Event-Driven Architecture", "group": "Distributed & Event-Driven Systems", "level": 0.74, "related": ["Message Queues", "Asynchronous Processing"] },
+    { "name": "Asynchronous Processing", "group": "Distributed & Event-Driven Systems", "level": 0.82, "related": ["AsyncIO", "Message Queues"] },
+    { "name": "Fault Tolerance", "group": "Distributed & Event-Driven Systems", "level": 0.74, "related": ["Retry Patterns", "Model/Provider Fallbacks"] },
+    { "name": "Retry Patterns", "group": "Distributed & Event-Driven Systems", "level": 0.8, "related": ["Idempotency", "Fault Tolerance"] },
+    { "name": "Idempotency", "group": "Distributed & Event-Driven Systems", "level": 0.78, "related": ["Retry Patterns", "Message Queues"] },
+    { "name": "Distributed Caching", "group": "Distributed & Event-Driven Systems", "level": 0.7, "related": ["Distributed Systems", "Cost Optimization"] },
+    { "name": "AI Evaluation", "group": "AI Production & Reliability", "level": 0.84, "related": ["Model Reliability", "LLM Observability"] },
+    { "name": "LLM Observability", "group": "AI Production & Reliability", "level": 0.78, "related": ["Prompt/Response Tracing", "Monitoring"] },
+    { "name": "Prompt/Response Tracing", "group": "AI Production & Reliability", "level": 0.78, "related": ["LLM Observability"] },
+    { "name": "Model Reliability", "group": "AI Production & Reliability", "level": 0.8, "related": ["AI Evaluation", "Model/Provider Fallbacks"] },
+    { "name": "Guardrails", "group": "AI Production & Reliability", "level": 0.84, "related": ["AI Security", "Prompt Engineering"] },
+    { "name": "AI Security", "group": "AI Production & Reliability", "level": 0.78, "related": ["Guardrails"] },
+    { "name": "Cost Optimization", "group": "AI Production & Reliability", "level": 0.76, "related": ["Model/Provider Fallbacks", "Monitoring"] },
+    { "name": "Model/Provider Fallbacks", "group": "AI Production & Reliability", "level": 0.8, "related": ["Fault Tolerance", "Model Reliability"] },
+    { "name": "Monitoring", "group": "AI Production & Reliability", "level": 0.76, "related": ["LLM Observability", "MLflow"] },
+    { "name": "GCP", "group": "Cloud & MLOps", "level": 0.8, "related": ["Vertex AI", "BigQuery"] },
+    { "name": "Vertex AI", "group": "Cloud & MLOps", "level": 0.72, "related": ["GCP", "MLflow"] },
+    { "name": "BigQuery", "group": "Cloud & MLOps", "level": 0.7, "related": ["GCP"] },
+    { "name": "MLflow", "group": "Cloud & MLOps", "level": 0.66, "related": ["Vertex AI", "CI/CD"] },
+    { "name": "CI/CD", "group": "Cloud & MLOps", "level": 0.78, "related": ["MLflow"] }
+  ]
+}

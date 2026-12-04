@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 2 · Knowledge graph</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.stage{background:#fff;border:1px solid var(--line2);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:16px 16px}
+.card{position:absolute;right:12px;bottom:12px;width:250px;background:var(--paper);border:1px solid var(--ink);border-radius:6px;padding:12px 14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.4);opacity:0;visibility:hidden}
+.card .k{font-family:var(--mono);font-size:10px;color:var(--acc);text-transform:uppercase;letter-spacing:.1em}
+.card h4{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.05;margin:4px 0 6px}
+.card p{font-size:13px;color:var(--ink2);margin-bottom:10px}
+.card a{font-family:var(--mono);font-size:11px;color:var(--ink);border-bottom:1px solid var(--ink);text-decoration:none}
+.card .x{position:absolute;top:6px;right:8px;background:none;border:0;cursor:pointer;font-size:14px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · career knowledge graph</span><span id="state"><b>22</b> nodes · <b>36</b> relationships</span></div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Interactive knowledge graph of companies, projects and skills"></canvas>
+    <div class="card" id="card" role="dialog" aria-live="polite"><button class="x" aria-label="Close">✕</button><div class="k" id="ck"></div><h4 id="ch"></h4><p id="cp"></p><a href="#" id="ca">Open case study →</a></div></div>
+  <div class="legend"><span><i style="background:#141414"></i>You</span><span><i style="background:#0f8a7a"></i>Company</span><span><i style="background:#e8452c"></i>Project</span><span><i style="background:#1f4fd8"></i>Skill</span></div>
+  <div class="controls" id="ctl"><button class="chip" data-trace="RAG">Trace: RAG</button><button class="chip" data-trace="LangGraph">Trace: LangGraph</button><button class="chip" data-trace="Grounding">Trace: Grounding</button><button class="chip" id="shake">↺ Shake graph</button></div>
+  <p class="caption"><b>Drag</b> any node · <b>hover</b> to see its relationships · <b>click</b> a project to open it.</p>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(2);
+const { C, REDUCE } = H;
+const COL = { you: C.ink, co: C.teal, proj: C.acc, skill: C.acc2 };
+const N = [
+  ['Atharva', 'you', 'AI Engineer · Pune'], ['i2e Consulting', 'co', 'AI Developer · Jul 2026–now'], ['TCS', 'co', 'AI Developer · 2024–2026'],
+  ['Legal AI', 'proj', 'Document-grounded case-management assistant. Chronology retrieval 2/9 → 14/14, every claim cited.'],
+  ['DISA', 'proj', 'Medication-safety assistant on a Neo4j graph. 259.9 ms p95 risk check on 500K edges.'],
+  ['Fin-Reg Assistant', 'proj', 'TCS AI Hackathon winner: retrieval + LLM with voice in/out.'],
+  ['Crowd Monitoring', 'proj', 'CV research on suspicious-activity detection. Published in JETIR.'],
+  ['RAG', 'skill'], ['LangGraph', 'skill'], ['Agents', 'skill'], ['FAISS', 'skill'], ['pgvector', 'skill'], ['Neo4j', 'skill'], ['FastAPI', 'skill'],
+  ['OCR', 'skill'], ['Grounding', 'skill'], ['Pydantic', 'skill'], ['GCP', 'skill'], ['Python', 'skill'], ['Pinecone', 'skill'], ['Node.js', 'skill'], ['Computer vision', 'skill']];
+const E = [['Atharva', 'i2e Consulting', 'WORKS_AT'], ['Atharva', 'TCS', 'WORKED_AT'], ['Atharva', 'Legal AI', 'BUILT'], ['Atharva', 'DISA', 'BUILT'], ['Atharva', 'Fin-Reg Assistant', 'WON'], ['Atharva', 'Crowd Monitoring', 'PUBLISHED'],
+  ['i2e Consulting', 'LangGraph', 'USES'], ['i2e Consulting', 'Agents', 'USES'], ['i2e Consulting', 'RAG', 'USES'], ['i2e Consulting', 'FAISS', 'USES'], ['i2e Consulting', 'Pinecone', 'USES'], ['i2e Consulting', 'GCP', 'USES'], ['i2e Consulting', 'FastAPI', 'USES'],
+  ['TCS', 'OCR', 'USED'], ['TCS', 'RAG', 'USED'], ['TCS', 'FAISS', 'USED'], ['TCS', 'Pydantic', 'USED'], ['TCS', 'Fin-Reg Assistant', 'HOSTED'],
+  ['Legal AI', 'RAG', 'USES'], ['Legal AI', 'pgvector', 'USES'], ['Legal AI', 'FastAPI', 'USES'], ['Legal AI', 'OCR', 'USES'], ['Legal AI', 'Grounding', 'USES'],
+  ['DISA', 'Neo4j', 'USES'], ['DISA', 'Grounding', 'USES'], ['DISA', 'Node.js', 'USES'], ['DISA', 'Agents', 'USES'],
+  ['Fin-Reg Assistant', 'RAG', 'USES'], ['Fin-Reg Assistant', 'FastAPI', 'USES'], ['Crowd Monitoring', 'Computer vision', 'USES'], ['Crowd Monitoring', 'Python', 'USES'],
+  ['Python', 'FastAPI', 'POWERS'], ['Python', 'LangGraph', 'POWERS'], ['RAG', 'FAISS', 'RELATES'], ['RAG', 'Grounding', 'RELATES'], ['Agents', 'LangGraph', 'RELATES']];
+const rnd = H.rng(5), cv = H.$('#cv'), V = H.canvas(cv), ctx = V.ctx, tip = H.tip(H.$('#stage'));
+const nodes = N.map(([id, type, info], i) => ({ id, type, info, x: 0, y: 0, vx: 0, vy: 0, r: type === 'you' ? 26 : type === 'proj' ? 17 : type === 'co' ? 16 : 10, glow: 0, appear: 0 }));
+const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+const edges = E.map(([a, b, rel]) => ({ a: byId[a], b: byId[b], rel, pulse: 0 }));
+const nb = n => new Set(edges.filter(e => e.a === n || e.b === n).flatMap(e => [e.a, e.b]));
+function place() { nodes.forEach((n, i) => { const a = i * 2.4, r = n.type === 'you' ? 0 : 60 + rnd() * 140; n.x = V.w / 2 + Math.cos(a) * r; n.y = V.h / 2 + Math.sin(a) * r * .8; n.vx = n.vy = 0; }); }
+place();
+let hover = null, drag = null, focus = null;
+
+function physics(dt) {
+  const k = Math.min(dt * 60, 2), W = V.w, Hh = V.h;
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy || 1, d = Math.sqrt(d2);
+    const f = 2600 / d2; dx /= d; dy /= d; a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f; }
+  edges.forEach(e => { const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.hypot(dx, dy) || 1, rest = (e.a.type === 'you' ? .26 : .17) * Math.min(W, Hh), f = (d - rest) * 0.012;
+    e.a.vx += dx / d * f; e.a.vy += dy / d * f; e.b.vx -= dx / d * f; e.b.vy -= dy / d * f; });
+  nodes.forEach(n => { if (n === drag) return;
+    n.vx += (W / 2 - n.x) * (n.type === 'you' ? .02 : .0008); n.vy += (Hh / 2 - n.y) * (n.type === 'you' ? .02 : .0008);
+    n.vx *= .82; n.vy *= .82; n.x += n.vx * k; n.y += n.vy * k;
+    n.x = gsap.utils.clamp(n.r + 4, W - n.r - 4, n.x); n.y = gsap.utils.clamp(n.r + 14, Hh - n.r - 16, n.y); });
+}
+function draw(dt) {
+  if (!REDUCE || drag) physics(dt);
+  const lit = hover ? nb(hover) : focus ? focus.set : null;
+  ctx.clearRect(0, 0, V.w, V.h);
+  edges.forEach(e => { const on = lit && lit.has(e.a) && lit.has(e.b) && (hover ? (e.a === hover || e.b === hover) : true);
+    ctx.strokeStyle = on ? C.ink : lit ? 'rgba(20,20,20,.06)' : 'rgba(20,20,20,.16)'; ctx.lineWidth = on ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
+    if (e.pulse > 0) { const t = 1 - e.pulse, x = e.a.x + (e.b.x - e.a.x) * t, y = e.a.y + (e.b.y - e.a.y) * t; ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }
+    if (on && hover) { ctx.fillStyle = C.mute; ctx.font = '9px "IBM Plex Mono"'; ctx.textAlign = 'center'; ctx.fillText(e.rel, (e.a.x + e.b.x) / 2, (e.a.y + e.b.y) / 2 - 3); } });
+  nodes.forEach(n => { const dim = lit && !lit.has(n), r = n.r * (0.4 + 0.6 * n.appear);
+    ctx.globalAlpha = (dim ? .22 : 1) * n.appear;
+    if (n.glow > 0) { ctx.fillStyle = COL[n.type] + '30'; ctx.beginPath(); ctx.arc(n.x, n.y, r + 12 * n.glow, 0, 7); ctx.fill(); }
+    ctx.fillStyle = n.type === 'skill' ? '#fff' : COL[n.type]; ctx.strokeStyle = COL[n.type]; ctx.lineWidth = n === hover ? 3 : 1.5;
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (n.type === 'skill') { ctx.fillStyle = C.ink; ctx.font = '10px "IBM Plex Mono"'; ctx.fillText(n.id, n.x, n.y + r + 9); }
+    else { ctx.fillStyle = n.type === 'you' ? '#f4f1ea' : '#fff'; ctx.font = `${n.type === 'you' ? 600 : 500} ${n.type === 'you' ? 11 : 9}px Inter`;
+      const label = n.type === 'you' ? 'YOU' : n.id.split(' ')[0]; ctx.fillText(label.length > 9 ? label.slice(0, 8) + '…' : label, n.x, n.y);
+      if (n.type !== 'you') { ctx.fillStyle = C.ink; ctx.font = '10px "IBM Plex Mono"'; ctx.fillText(n.id, n.x, n.y + r + 9); } }
+    ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; n.glow = Math.max(0, n.glow - dt * 1.2); });
+}
+H.loop(cv, draw);
+// entrance: nodes bloom outwards from you, staggered by graph distance
+gsap.to(nodes, { appear: 1, duration: REDUCE ? 0 : 0.6, ease: 'back.out(2)', stagger: { each: REDUCE ? 0 : 0.04, from: 0 } });
+
+const at = p => nodes.slice().reverse().find(n => Math.hypot(p.x - n.x, p.y - n.y) < n.r + 4) || null;
+let down = null;
+cv.addEventListener('pointerdown', e => { const p = H.local(e, cv), n = at(p); down = p; if (n) { drag = n; cv.setPointerCapture(e.pointerId); } });
+cv.addEventListener('pointermove', e => { const p = H.local(e, cv);
+  if (drag) { drag.x = p.x; drag.y = p.y; drag.vx = drag.vy = 0; tip.hide(); return; }
+  hover = at(p); cv.style.cursor = hover ? 'grab' : 'default';
+  hover ? tip.show(`${hover.id}${hover.info ? ' · ' + (hover.type === 'proj' ? 'click to open' : hover.info) : ' · ' + (nb(hover).size - 1) + ' links'}`, hover.x, hover.y - hover.r) : tip.hide(); });
+cv.addEventListener('pointerup', e => { const p = H.local(e, cv), n = drag, moved = down && Math.hypot(p.x - down.x, p.y - down.y) > 5; drag = null;
+  if (n && !moved && n.type === 'proj') openCard(n); else if (n && !moved) trace(n.id); });
+cv.addEventListener('pointerleave', () => { hover = null; tip.hide(); });
+
+function openCard(n) { H.$('#ck').textContent = 'project · ' + (nb(n).size - 1) + ' relationships'; H.$('#ch').textContent = n.id; H.$('#cp').textContent = n.info;
+  gsap.fromTo('#card', { autoAlpha: 0, y: 14, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: REDUCE ? 0 : .4, ease: 'back.out(1.6)' }); n.glow = 1; trace(n.id); }
+H.$('#card .x').onclick = () => gsap.to('#card', { autoAlpha: 0, y: 10, duration: .25 });
+
+// trace: breadth-first ripple from a node, pulsing each edge in order of distance
+function trace(id) {
+  const start = byId[id], seen = new Map([[start, 0]]), queue = [start];
+  while (queue.length) { const n = queue.shift(); edges.forEach(e => { const o = e.a === n ? e.b : e.b === n ? e.a : null; if (o && !seen.has(o) && seen.get(n) < 2) { seen.set(o, seen.get(n) + 1); queue.push(o); } }); }
+  focus = { set: new Set(seen.keys()) };
+  H.$$('#ctl [data-trace]').forEach(b => b.setAttribute('aria-pressed', b.dataset.trace === id));
+  edges.forEach(e => { if (seen.has(e.a) && seen.has(e.b)) { const d = Math.min(seen.get(e.a), seen.get(e.b));
+    gsap.fromTo(e, { pulse: 1 }, { pulse: 0, duration: REDUCE ? 0 : .6, delay: REDUCE ? 0 : d * .45, ease: 'none' }); } });
+  seen.forEach((d, n) => gsap.to(n, { glow: 1, delay: REDUCE ? 0 : d * .45, duration: .01 }));
+  gsap.delayedCall(4, () => { focus = null; H.$$('#ctl [data-trace]').forEach(b => b.setAttribute('aria-pressed', false)); });
+}
+H.$$('#ctl [data-trace]').forEach(b => b.onclick = () => trace(b.dataset.trace));
+H.$('#shake').onclick = () => nodes.forEach(n => { n.vx += gsap.utils.random(-30, 30); n.vy += gsap.utils.random(-30, 30); });
+</script></body></html>

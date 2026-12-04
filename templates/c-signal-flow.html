@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Flow — Template C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f0e; --bg2:#141816; --ink:#eef2ea; --mute:#8b948c; --line:#262c28; --acc:#c6f432; --acc2:#3ee6a8; --warn:#ffb347;
+  --sans:'Sora',system-ui,sans-serif; --mono:'Fira Code',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.35;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);pointer-events:none;z-index:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+
+.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:4px;align-items:center;padding:6px;border:1px solid var(--line);background:rgba(13,15,14,.8);backdrop-filter:blur(12px);border-radius:999px}
+.nav a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--mute);padding:8px 14px;border-radius:999px;transition:color .2s,background .2s}
+.nav a:hover{color:var(--ink);background:var(--bg2)}
+.nav a.on{color:var(--bg);background:var(--acc)}
+.nav .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);margin:0 8px 0 10px;box-shadow:0 0 10px var(--acc)}
+
+/* the bus: one continuous signal line the page "travels" down */
+.bus{position:absolute;top:0;left:clamp(20px,5vw,72px);width:40px;height:100%;z-index:1;pointer-events:none}
+.bus svg{width:100%;height:100%;overflow:visible}
+.packet{position:fixed;left:calc(clamp(20px,5vw,72px) + 20px);top:50vh;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px 4px rgba(198,244,50,.6);z-index:3;pointer-events:none}
+
+main{position:relative;z-index:2}
+section{min-height:100vh;padding:120px clamp(16px,5vw,72px) 90px calc(clamp(20px,5vw,72px) + 90px);display:flex;align-items:center;position:relative}
+.wrap{max-width:1100px;width:100%}
+.node{position:absolute;left:calc(clamp(20px,5vw,72px) + 13px);top:132px;width:14px;height:14px;border:2px solid var(--acc);border-radius:4px;background:var(--bg);transform:rotate(45deg);z-index:2}
+.stage{font-family:var(--mono);font-size:12px;color:var(--acc);margin-bottom:16px;display:flex;gap:12px;align-items:center}
+.stage em{font-style:normal;color:var(--mute)}
+h2{font-size:clamp(34px,4.6vw,64px);line-height:1.04;letter-spacing:-.03em;font-weight:600;margin-bottom:20px}
+h2 .lime{color:var(--acc)}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(52px,7.4vw,104px);font-weight:700;letter-spacing:-.045em;line-height:.95}
+.hero h1 span{color:var(--acc)}
+.hero .t{font-family:var(--mono);font-size:15px;margin:18px 0;color:var(--acc2)}
+.hero .lede{font-size:clamp(17px,1.5vw,20px);color:#c4ccc3;max-width:520px;font-weight:300}
+.spec{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 34px}
+.spec span{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--bg2);padding:6px 12px;border-radius:8px}
+.spec span::before{content:"▸ ";color:var(--acc)}
+.btn{font-family:var(--mono);font-size:13px;font-weight:500;text-decoration:none;padding:14px 22px;border-radius:10px;display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.btn.primary{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px -10px rgba(198,244,50,.6)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{border-color:var(--acc);color:var(--acc)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+#net{width:100%;aspect-ratio:1/1;max-height:560px}
+
+/* panels */
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:26px;position:relative}
+.panel .hd{font-family:var(--mono);font-size:11px;color:var(--mute);display:flex;justify-content:space-between;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.grid3 h3{font-size:20px;margin-bottom:8px;font-weight:600}
+.grid3 p{color:var(--mute);font-size:15px}
+
+.proj-list{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.proj{text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .25s,transform .25s}
+.proj:hover{border-color:var(--acc);transform:translateY(-4px)}
+.pipe{display:flex;align-items:center;gap:6px;margin:6px 0 20px;flex-wrap:wrap}
+.pipe span{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.pipe i{flex:0 0 18px;height:1px;background:var(--acc);position:relative}
+.pipe i::after{content:"";position:absolute;right:-1px;top:-3px;border:3px solid transparent;border-left-color:var(--acc)}
+.proj h3{font-size:28px;letter-spacing:-.02em;margin-bottom:8px}
+.proj p{color:var(--mute);margin-bottom:16px}
+.proj .cta{font-family:var(--mono);font-size:12px;color:var(--acc)}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--acc2)}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc2)}
+
+.log{font-family:var(--mono);font-size:13px}
+.log .row{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:22px 0;border-top:1px dashed var(--line)}
+.log .row:first-child{border:0;padding-top:0}
+.log .co{font-family:var(--sans);font-size:20px;font-weight:600}
+.log .meta{color:var(--mute);margin-top:4px}
+.log ul{list-style:none;display:grid;gap:8px;font-family:var(--sans);font-size:15px;color:#c4ccc3}
+.log li::before{content:"$ ";color:var(--acc);font-family:var(--mono)}
+.kpi{color:var(--acc);font-family:var(--mono)}
+
+.sk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.sk h4{font-family:var(--mono);font-size:12px;color:var(--acc);margin-bottom:12px}
+.sk ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.sk li{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);transition:border-color .2s,color .2s}
+.sk li:hover{border-color:var(--acc);color:var(--acc)}
+
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+form{display:grid;gap:14px}
+label{font-family:var(--mono);font-size:12px;color:var(--mute);display:grid;gap:8px}
+label span{color:var(--acc)}
+input,textarea{font:inherit;font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--bg);border:1px solid #333b36;border-radius:10px;padding:13px 15px;transition:border-color .2s,box-shadow .2s}
+input::placeholder,textarea::placeholder{color:#5b645d}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(198,244,50,.15)}
+textarea{min-height:130px;resize:vertical}
+.links{display:grid;gap:8px;margin-top:22px}
+.links a{display:flex;justify-content:space-between;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-family:var(--mono);font-size:13px;background:var(--bg2);transition:border-color .2s}
+.links a:hover{border-color:var(--acc)}
+footer{position:relative;z-index:2;padding:36px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--mute)}
+
+.cs{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.cs.open{display:flex}
+.cs .scrim{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px)}
+.cs .box{position:relative;width:min(900px,100%);max-height:88vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:40px}
+.cs .x{position:absolute;top:16px;right:16px;font-family:var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.cs .x:hover{border-color:var(--acc);color:var(--acc)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.steps div{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.steps b{font-family:var(--mono);font-size:11px;color:var(--acc);display:block;margin-bottom:4px}
+.steps p{color:var(--mute);font-size:14px}
+.reveal{opacity:0;transform:translateY(36px)}
+
+@media (max-width:1000px){
+  .hero .wrap,.proj-list,.contact{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr} .sk{grid-template-columns:1fr 1fr}
+  .log .row{grid-template-columns:1fr;gap:10px} .steps{grid-template-columns:1fr}
+  .nav a:not(.on){display:none} .nav a.on{display:inline-block}
+}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.packet{display:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Primary"><span class="dot" aria-hidden="true"></span>
+  <a href="#hero" class="on">input</a><a href="#about">about</a><a href="#projects">projects</a><a href="#experience">experience</a><a href="#skills">skills</a><a href="#contact">output</a>
+</nav>
+<div class="packet" aria-hidden="true"></div>
+
+<main id="main">
+  <div class="bus" aria-hidden="true"><svg id="bus" preserveAspectRatio="none"><path id="busbg" stroke="#262c28" stroke-width="2" fill="none"/><path id="busfg" stroke="#c6f432" stroke-width="2" fill="none"/></svg></div>
+
+  <section id="hero" class="hero"><span class="node"></span>
+    <div class="wrap">
+      <div>
+        <div class="stage">[00] input_layer <em>// receiving recruiter…</em></div>
+        <h1>Your Name<span>.</span></h1>
+        <div class="t">&gt; AI Engineer</div>
+        <p class="lede">I turn models into dependable products: LLM systems with real retrieval, real evaluation and real architecture behind them.</p>
+        <div class="spec"><span>LLM Engineering</span><span>RAG Systems</span><span>AI Agents</span><span>Distributed Architecture</span><span>MLOps</span></div>
+        <div class="btns"><a class="btn primary" href="#" download>↓ resume.pdf</a><a class="btn ghost" href="#projects">./case-studies</a></div>
+      </div>
+      <canvas id="net" aria-label="Animated neural network forward pass"></canvas>
+    </div>
+  </section>
+
+  <section id="about"><span class="node"></span>
+    <div class="wrap">
+      <div class="stage">[01] embedding <em>// who.am.i</em></div>
+      <h2 class="reveal">Production-first.<br><span class="lime">Model-aware.</span></h2>
+      <div class="grid3">
+        <div class="panel reveal"><div class="hd"><span>who_i_am</span><span>01</span></div><h3>My journey</h3><p>[Your path into AI engineering.]</p></div>
+        <div class="panel reveal"><div class="hd"><span>what_i_build</span><span>02</span></div><h3>Intelligent systems</h3><p>Production-oriented AI: grounded assistants, retrieval pipelines and agents with guardrails.</p></div>
+        <div class="panel reveal"><div class="hd"><span>focus</span><span>03</span></div><h3>AI × Architecture</h3><p>Scalable systems, evaluation loops, cost and latency budgets.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects"><span class="node"></span>
+    <div class="wrap">
+      <div class="stage">[02] hidden_layers <em>// shipped systems</em></div>
+      <h2 class="reveal">Case <span class="lime">studies</span></h2>
+      <div class="proj-list">
+        <button class="panel proj reveal" data-cs="Legal AI Assistant">
+          <div class="hd"><span class="status">deployed</span><span>proj_01</span></div>
+          <div class="pipe"><span>docs</span><i></i><span>chunk</span><i></i><span>embed</span><i></i><span>retrieve</span><i></i><span>LLM</span><i></i><span>cite</span></div>
+          <h3>Legal AI Assistant</h3>
+          <p>Answers legal questions grounded in source documents, with clause-level citations.</p>
+          <span class="cta">open case study →</span>
+        </button>
+        <button class="panel proj reveal" data-cs="DISA">
+          <div class="hd"><span class="status">deployed</span><span>proj_02</span></div>
+          <div class="pipe"><span>input</span><i></i><span>[stage]</span><i></i><span>[stage]</span><i></i><span>output</span></div>
+          <h3>DISA</h3>
+          <p>[One-line description of DISA: what it does and who it serves.]</p>
+          <span class="cta">open case study →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience"><span class="node"></span>
+    <div class="wrap">
+      <div class="stage">[03] training_history <em>// experience.log</em></div>
+      <h2 class="reveal">Experience <span class="lime">log</span></h2>
+      <div class="panel log reveal">
+        <div class="row">
+          <div><div class="co">[Company]</div><div class="meta">AI Engineer</div><div class="meta">2024 → present</div></div>
+          <ul>
+            <li>Built the retrieval and inference layer for [product], serving <span class="kpi">[N]</span> requests/day.</li>
+            <li>Shipped an LLM evaluation gate that cut regressions by <span class="kpi">[x]%</span>.</li>
+            <li>Tech: Python · FastAPI · LangGraph · pgvector · AWS</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills"><span class="node"></span>
+    <div class="wrap">
+      <div class="stage">[04] parameters <em>// skills.json</em></div>
+      <h2 class="reveal">Skills &amp; <span class="lime">expertise</span></h2>
+      <div class="sk">
+        <div class="panel reveal"><h4>ai_ml</h4><ul><li>LLMs</li><li>RAG</li><li>Agents</li><li>LangChain</li><li>LangGraph</li><li>Fine-tuning</li><li>Embeddings</li></ul></div>
+        <div class="panel reveal"><h4>engineering</h4><ul><li>Python</li><li>TypeScript</li><li>FastAPI</li><li>Async</li><li>Testing</li></ul></div>
+        <div class="panel reveal"><h4>data</h4><ul><li>pgvector</li><li>Pinecone</li><li>PostgreSQL</li><li>Redis</li><li>Evals</li></ul></div>
+        <div class="panel reveal"><h4>infra</h4><ul><li>Docker</li><li>AWS</li><li>CI/CD</li><li>Kubernetes</li><li>Observability</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact"><span class="node"></span>
+    <div class="wrap contact">
+      <div>
+        <div class="stage">[05] output_layer <em>// await response</em></div>
+        <h2 class="reveal">Let's <span class="lime">connect.</span></h2>
+        <p style="color:var(--mute)">Open to AI Engineer roles. I reply within a day.</p>
+        <div class="links"><a href="#">email<span>you@domain.com ↗</span></a><a href="#">linkedin<span>/in/yourname ↗</span></a><a href="#">github<span>@yourname ↗</span></a></div>
+      </div>
+      <form class="panel" onsubmit="event.preventDefault()">
+        <div class="hd"><span>POST /contact</span><span>200</span></div>
+        <label><span>name</span><input required placeholder="Alan Turing" autocomplete="name"></label>
+        <label><span>email</span><input required type="email" placeholder="alan@company.com" autocomplete="email"></label>
+        <label><span>message</span><textarea required placeholder="We're hiring an AI Engineer…"></textarea></label>
+        <button class="btn primary" type="submit" style="justify-content:center">send_message() →</button>
+      </form>
+    </div>
+  </section>
+</main>
+<footer>© 2026 Your Name · Template C — Signal Flow</footer>
+
+<div class="cs" id="cs" role="dialog" aria-modal="true" aria-labelledby="cs-title"><div class="scrim" data-x></div><div class="box">
+  <button class="x" data-x aria-label="Close case study">esc ✕</button>
+  <div class="stage">case_study</div><h2 id="cs-title">Legal AI Assistant</h2>
+  <div class="steps">
+    <div><b>01 problem</b><p>[…]</p></div><div><b>02 why it matters</b><p>[…]</p></div><div><b>03 solution</b><p>[…]</p></div>
+    <div><b>04 architecture</b><p>[…]</p></div><div><b>05 tech choices</b><p>[…]</p></div><div><b>06 trade-offs</b><p>[…]</p></div>
+    <div><b>07 implementation</b><p>[…]</p></div><div><b>08 results</b><p>[…]</p></div><div><b>09 next</b><p>[…]</p></div>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- hero: forward pass through a layered network ---- */
+(() => {
+  const cv = document.getElementById('net'), ctx = cv.getContext('2d');
+  const layers = [4,7,9,7,3]; let L = [], sig = [], vis = true, t = 0;
+  const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; cv.width = w*devicePixelRatio; cv.height = h*devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    L = layers.map((n,i) => Array.from({length:n}, (_,j) => ({x: w*(.1 + .8*i/(layers.length-1)), y: h*(.5 + (j-(n-1)/2)*(.8/Math.max(...layers))), a:0}))); };
+  fit(); addEventListener('resize', fit);
+  const spawn = () => { const i = Math.floor(Math.random()*(L.length-1)); const a = L[i][Math.floor(Math.random()*L[i].length)], b = L[i+1][Math.floor(Math.random()*L[i+1].length)]; sig.push({a,b,p:0,s:.8+Math.random()*.8}); };
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) requestAnimationFrame(draw); }).observe(cv);
+  let lt = performance.now();
+  function draw(now){
+    if (!vis) return; const dt = Math.min((now-lt)/1000,.05) || .016; lt = now; t += dt;
+    const w = cv.clientWidth, h = cv.clientHeight; ctx.clearRect(0,0,w,h);
+    if (!reduce && Math.random() < .5) spawn();
+    ctx.lineWidth = 1;
+    for (let i=0;i<L.length-1;i++) for (const a of L[i]) for (const b of L[i+1]){ ctx.strokeStyle = 'rgba(139,148,140,.13)'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    sig = sig.filter(s => { s.p += dt*s.s; if (s.p >= 1){ s.b.a = 1; return false; }
+      const x = s.a.x + (s.b.x-s.a.x)*s.p, y = s.a.y + (s.b.y-s.a.y)*s.p;
+      ctx.strokeStyle = 'rgba(198,244,50,.5)'; ctx.beginPath(); ctx.moveTo(s.a.x,s.a.y); ctx.lineTo(x,y); ctx.stroke();
+      ctx.fillStyle = '#c6f432'; ctx.beginPath(); ctx.arc(x,y,2.4,0,7); ctx.fill(); return true; });
+    L.forEach((layer,i) => layer.forEach(n => { n.a *= .94; const r = 7 + n.a*4;
+      ctx.fillStyle = '#0d0f0e'; ctx.strokeStyle = n.a > .1 ? `rgba(198,244,50,${.4+n.a*.6})` : '#3a423c'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(n.x,n.y,r,0,7); ctx.fill(); ctx.stroke();
+      if (n.a > .1){ ctx.fillStyle = `rgba(198,244,50,${n.a})`; ctx.beginPath(); ctx.arc(n.x,n.y,r*.45,0,7); ctx.fill(); } }));
+    ctx.font = '11px "Fira Code"'; ctx.fillStyle = '#8b948c'; ctx.textAlign = 'center';
+    ['input','h1','h2','h3','output'].forEach((s,i) => ctx.fillText(s, L[i][0].x, h*.96));
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ---- the bus: one line drawn continuously down the page as you scroll ---- */
+const main = document.getElementById('main'), bus = document.getElementById('bus');
+const bg = document.getElementById('busbg'), fg = document.getElementById('busfg');
+let busTween;
+function buildBus(){
+  const H = main.offsetHeight, x = 20; let d = `M${x} 0`;
+  // gentle wobble so it reads as a signal trace, not a border
+  for (let y=0;y<H;y+=200) d += ` C${x+14} ${y+60}, ${x-14} ${y+140}, ${x} ${y+200}`;
+  bus.setAttribute('viewBox', `0 0 40 ${H}`); bg.setAttribute('d', d); fg.setAttribute('d', d);
+  const len = fg.getTotalLength(); fg.style.strokeDasharray = len;
+  busTween && busTween.scrollTrigger.kill(); busTween && busTween.kill();
+  busTween = gsap.fromTo(fg, {strokeDashoffset:len}, {strokeDashoffset:0, ease:'none', scrollTrigger:{trigger:main, start:'top 50%', end:'bottom 50%', scrub:true}});
+}
+buildBus();
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { buildBus(); ScrollTrigger.refresh(); }, 200); });
+
+/* packet pulse rides the bus front */
+if (!reduce) gsap.to('.packet', {scale:1.6, opacity:.6, repeat:-1, yoyo:true, duration:.6, ease:'sine.inOut'});
+
+/* node activates as the signal reaches each section */
+document.querySelectorAll('section').forEach(s => {
+  const node = s.querySelector('.node');
+  ScrollTrigger.create({trigger:s, start:'top 50%', end:'bottom 50%',
+    onToggle:self => { if (self.isActive) document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#'+s.id)); },
+    onEnter:() => gsap.to(node, {backgroundColor:'#c6f432', boxShadow:'0 0 16px rgba(198,244,50,.8)', duration:.3}),
+    onLeaveBack:() => gsap.to(node, {backgroundColor:'#0d0f0e', boxShadow:'none', duration:.3})});
+});
+
+if (!reduce){
+  ScrollTrigger.batch('.reveal', {start:'top 86%', once:true, onEnter:els => gsap.to(els, {opacity:1, y:0, duration:.8, ease:'power3.out', stagger:.08})});
+  gsap.from('.hero .wrap > div > *', {opacity:0, y:26, duration:.9, stagger:.08, ease:'power3.out'});
+  gsap.from('.pipe span', {opacity:0, x:-10, stagger:.06, duration:.4, scrollTrigger:{trigger:'#projects', start:'top 60%', once:true}});
+}
+
+const cs = document.getElementById('cs'); let opener;
+document.querySelectorAll('[data-cs]').forEach(b => b.addEventListener('click', () => { opener = b; document.getElementById('cs-title').textContent = b.dataset.cs; cs.classList.add('open'); document.body.style.overflow = 'hidden'; gsap.fromTo('.cs .box', {y:30, opacity:0, scale:.98}, {y:0, opacity:1, scale:1, duration:.45, ease:'power3.out'}); cs.querySelector('.x').focus(); }));
+const close = () => { cs.classList.remove('open'); document.body.style.overflow = ''; opener && opener.focus(); };
+cs.querySelectorAll('[data-x]').forEach(b => b.onclick = close); addEventListener('keydown', e => e.key === 'Escape' && cs.classList.contains('open') && close());
+</script>
+</body>
+</html>

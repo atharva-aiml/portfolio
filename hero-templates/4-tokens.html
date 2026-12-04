@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 4 · Token stream</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.stage{aspect-ratio:auto;min-height:250px;background:#fff;border:1px solid var(--line2);padding:64px 18px 18px;overflow:visible}
+#arcs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.toks{position:relative;display:flex;flex-wrap:wrap;row-gap:56px;font-family:var(--serif);font-size:30px;line-height:1.15}
+.tok{position:relative;padding:2px 3px;border-radius:3px;cursor:pointer;white-space:pre;transition:background .2s,color .2s}
+.tok:hover,.tok.on{background:#fdeae6}
+.tok.cur{background:var(--ink);color:var(--bg)}
+.tok.alt{color:var(--acc2)}
+.tok .id{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-family:var(--mono);font-size:9px;color:var(--mute)}
+.caret{display:inline-block;width:2px;height:30px;background:var(--acc);vertical-align:middle;animation:b 1s steps(2) infinite}
+@keyframes b{50%{opacity:0}}
+.dist{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:10px 12px}
+.dist .k{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;height:22px}
+.bar .tr{height:8px;background:var(--line2);border-radius:2px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--mute);transform-origin:left;transform:scaleX(0)}
+.bar.pick .tr i{background:var(--acc)} .bar.pick{color:var(--ink);font-weight:500}
+.bar .p{text-align:right;color:var(--mute)}
+.temp{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px}
+.temp input{accent-color:#e8452c;width:140px}
+</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · autoregressive decoding</span><span>head <b id="hname">semantic</b> · t=<b id="tval">0.6</b></span></div>
+  <div class="stage" id="stage"><svg id="arcs" aria-hidden="true"></svg><div class="toks" id="toks" aria-live="polite"></div></div>
+  <div class="dist"><div class="k"><span id="dk">next-token distribution</span><span id="dstep"></span></div><div id="bars"></div></div>
+  <div class="controls" id="heads"><button class="chip" data-h="0">Head 1 · previous token</button><button class="chip" data-h="1" aria-pressed="true">Head 2 · semantic</button><button class="chip" data-h="2">Head 3 · syntax</button><button class="chip" id="regen">↻ Regenerate</button></div>
+  <label class="temp">temperature <input type="range" id="temp" min="0" max="1.2" step="0.1" value="0.6"> <span>≥ 0.7 samples instead of greedy decoding</span></label>
+  <p class="caption"><b>Hover</b> any token to see what it attended to and the choices the model had.</p>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(4);
+const { REDUCE } = H, NS = 'http://www.w3.org/2000/svg';
+// each step: [candidates with base logits]. Candidate 0 is the "intended" sentence.
+const STEPS = [
+  [['I', 3], ['We', 1.2], ['AI', .8], ['My', .5]], [[' engineer', 2.6], [' build', 2.2], [' design', 1.4], [' ship', 1]],
+  [[' production', 2.4], [' reliable', 1.8], [' grounded', 1.3], [' scalable', 1]], [[' AI', 2.8], [' LLM', 2], [' agentic', 1.2], [' RAG', 1]],
+  [[' systems', 3], [' pipelines', 1.7], [' agents', 1.4], [' products', 1]], [[' that', 2.7], [' which', 1.2], [',', 1.1], [' for', .7]],
+  [[' retrieve', 2.1], [' reason', 1.9], [' cite', 1.3], [' scale', 1.1]], [[',', 2.5], [' facts', 1.4], [' evidence', 1.2], [' and', 1]],
+  [[' reason', 2.3], [' plan', 1.6], [' verify', 1.4], [' act', 1]], [[' and', 2.9], [',', 1.3], [' then', 1], [' &', .4]],
+  [[' cite', 2.4], [' explain', 1.6], [' prove', 1.2], [' check', 1]], [[' their', 2.6], [' every', 1.6], [' real', 1.2], [' the', 1]],
+  [[' sources', 2.9], [' answers', 1.5], [' claims', 1.4], [' facts', 1]], [['.', 3.2], [' — reliably.', 1.1], ['!', .6], [' at scale.', .5]] ];
+const CONTENT = new Set([' production', ' AI', ' systems', ' retrieve', ' reason', ' cite', ' sources', ' grounded', ' LLM', ' agents', ' pipelines', ' facts', ' evidence']);
+const VERBS = new Set([' engineer', ' build', ' design', ' ship', ' retrieve', ' reason', ' cite', ' plan', ' verify', ' explain']);
+const HEADS = ['previous token', 'semantic', 'syntax'];
+let head = 1, temp = .6, seq = [], tl, hoverI = -1;
+const softmax = (l, t) => { const tt = Math.max(t, .05), m = Math.max(...l), e = l.map(v => Math.exp((v - m) / tt)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); };
+const rnd = H.rng(3);
+function sample(step) { const c = STEPS[step], p = softmax(c.map(x => x[1]), temp); if (temp < .7) return { i: 0, p }; // greedy decoding below 0.7
+  let r = rnd(), i = 0; while (r > p[i] && i < p.length - 1) r -= p[i++]; return { i, p }; }
+// attention weights of token k over 0..k-1 for the chosen head (normalised)
+function attn(k) { if (k === 0) return []; const w = seq.slice(0, k).map((s, j) => {
+  const t = s.text; if (head === 0) return j === k - 1 ? 1 : .05 * (j + 1) / k;
+  if (head === 1) return (CONTENT.has(t) ? 1 : .08) * (1 + j / k * .3);
+  return VERBS.has(t) ? 1 : j === 0 ? .6 : .06; }); const s = w.reduce((a, b) => a + b, 0); return w.map(v => v / s); }
+
+const toksEl = H.$('#toks'), arcs = H.$('#arcs'), stage = H.$('#stage');
+function centers() { const sr = stage.getBoundingClientRect(); return [...toksEl.querySelectorAll('.tok')].map(t => { const r = t.getBoundingClientRect(); return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top }; }); }
+function drawArcs(k, animate) {
+  arcs.innerHTML = ''; if (k < 1) return; const c = centers(), w = attn(k), to = c[k];
+  w.forEach((v, j) => { if (v < .04) return; const fr = c[j], h = Math.min(54, 14 + Math.abs(to.x - fr.x) * .18 + (fr.y !== to.y ? 30 : 0));
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${fr.x} ${fr.y} Q${(fr.x + to.x) / 2} ${Math.min(fr.y, to.y) - h} ${to.x} ${to.y}`);
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', head === 0 ? '#1f4fd8' : head === 1 ? '#e8452c' : '#0f8a7a'); p.setAttribute('stroke-width', .8 + v * 7); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', .25 + v * .75);
+    arcs.appendChild(p); if (animate && !REDUCE) gsap.from(p, { drawSVG: 0, duration: .45, ease: 'power2.out' }); });
+}
+function showDist(k, animate) {
+  const s = seq[k]; if (!s) return; const c = STEPS[k];
+  H.$('#dstep').textContent = `step ${k + 1}/${STEPS.length}`; H.$('#dk').textContent = hoverI >= 0 ? `choices at "${s.text.trim() || s.text}"` : 'next-token distribution';
+  H.$('#bars').innerHTML = c.map(([t], i) => `<div class="bar ${i === s.i ? 'pick' : ''}"><span>${JSON.stringify(t).slice(1, -1).replace(/ /g, '␣')}</span><span class="tr"><i></i></span><span class="p">${(s.p[i] * 100).toFixed(1)}%</span></div>`).join('');
+  H.$$('#bars .tr i').forEach((b, i) => animate && !REDUCE ? gsap.to(b, { scaleX: s.p[i], duration: .35, ease: 'power2.out', delay: i * .03 }) : gsap.set(b, { scaleX: s.p[i] }));
+}
+function generate() {
+  tl && tl.kill(); seq = []; toksEl.innerHTML = '<span class="caret"></span>'; arcs.innerHTML = ''; hoverI = -1;
+  tl = gsap.timeline();
+  STEPS.forEach((_, k) => tl.add(() => {
+    const { i, p } = sample(k), text = STEPS[k][i][0]; seq.push({ text, i, p });
+    const span = document.createElement('span'); span.className = 'tok cur' + (i ? ' alt' : ''); span.textContent = text; span.tabIndex = 0;
+    span.insertAdjacentHTML('beforeend', `<span class="id">${(9000 + k * 731) % 50257}</span>`);
+    toksEl.querySelector('.tok.cur')?.classList.remove('cur'); toksEl.insertBefore(span, toksEl.querySelector('.caret'));
+    if (!REDUCE) gsap.from(span, { y: 10, opacity: 0, duration: .25 });
+    span.onmouseenter = span.onfocus = () => { hoverI = k; toksEl.querySelectorAll('.tok').forEach((t, j) => t.classList.toggle('on', j === k)); drawArcs(k, true); showDist(k, true); };
+    span.onmouseleave = span.onblur = () => { hoverI = -1; toksEl.querySelectorAll('.tok.on').forEach(t => t.classList.remove('on')); };
+    showDist(k, true); drawArcs(k, true);
+  }, k === 0 ? 0 : `+=${REDUCE ? 0 : .42}`));
+  tl.add(() => { toksEl.querySelector('.tok.cur')?.classList.remove('cur'); }, '+=.4');
+}
+H.$$('#heads [data-h]').forEach(b => b.onclick = () => { head = +b.dataset.h; H.$$('#heads [data-h]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  H.scramble(H.$('#hname'), HEADS[head].split(' ')[0] === 'previous' ? 'previous' : HEADS[head], .4); drawArcs(hoverI >= 0 ? hoverI : seq.length - 1, true); });
+H.$('#regen').onclick = generate;
+H.$('#temp').oninput = e => { temp = +e.target.value; H.$('#tval').textContent = temp.toFixed(1); };
+H.$('#temp').onchange = generate;
+addEventListener('resize', () => drawArcs(hoverI >= 0 ? hoverI : seq.length - 1));
+setTimeout(generate, REDUCE ? 0 : 900);
+</script></body></html>

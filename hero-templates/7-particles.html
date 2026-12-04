@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 7 · Particle typography</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>.stage{background:#fff;border:1px solid var(--line2);cursor:crosshair}
+.sub{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:8px;min-height:1.6em}</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · what I build</span><span><b id="count">0</b> particles · word <b id="wi">1</b>/4</span></div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Particles forming the words AI Engineer, RAG, Agents and Production"></canvas></div>
+  <div class="sub" id="sub" aria-live="polite"></div>
+  <div class="controls" id="words"></div>
+  <div class="controls"><button class="chip" id="auto" aria-pressed="true">Auto-cycle</button><button class="chip" id="burst">✺ Scatter</button></div>
+  <p class="caption"><b>Move</b> through the words to push particles · <b>click</b> to scatter them.</p>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(7);
+const { REDUCE, C } = H;
+const WORDS = [['AI Engineer', 'LLM applications that survive production'], ['RAG', 'retrieval that cites its sources: 2/9 → 14/14 events'], ['Agents', 'LangGraph agents with tools, memory and planning'], ['Production', '98%+ extraction accuracy · 259.9 ms p95 · 70%+ automation']];
+const cv = H.$('#cv'), V = H.canvas(cv), ctx = V.ctx, N = 1600, rnd = H.rng(4);
+const P = Array.from({ length: N }, (_, i) => ({ x: rnd() * 600, y: rnd() * 500, vx: 0, vy: 0, tx: 0, ty: 0, red: rnd() < .12, s: .8 + rnd() * 1.3 }));
+H.$('#count').textContent = N.toLocaleString();
+function sampleWord(word) { const w = Math.round(V.w), h = Math.round(V.h), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h;
+  let fs = h * .42; x.font = `italic ${fs}px "Instrument Serif"`; while (x.measureText(word).width > w * .9) { fs *= .92; x.font = `italic ${fs}px "Instrument Serif"`; }
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(word, w / 2, h / 2);
+  const d = x.getImageData(0, 0, w, h).data, pts = []; for (let yy = 0; yy < h; yy += 3) for (let xx = 0; xx < w; xx += 3) if (d[(yy * w + xx) * 4 + 3] > 140) pts.push([xx, yy]);
+  return gsap.utils.shuffle(pts); }
+let wi = 0, auto = true, mouse = null, cycle;
+function setWord(i) { wi = i; const pts = sampleWord(WORDS[i][0]);
+  P.forEach((p, k) => { const t = pts[k % pts.length]; p.tx = t[0] + (k >= pts.length ? (rnd() - .5) * 2 : 0); p.ty = t[1]; });
+  H.$('#wi').textContent = i + 1; H.scramble(H.$('#sub'), WORDS[i][1], .6);
+  H.$$('#words .chip').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  if (REDUCE) P.forEach(p => { p.x = p.tx; p.y = p.ty; }); }
+function burst(cx = V.w / 2, cy = V.h / 2, power = 22) { P.forEach(p => { const a = Math.atan2(p.y - cy, p.x - cx) + (rnd() - .5), f = power * (.4 + rnd()); p.vx += Math.cos(a) * f; p.vy += Math.sin(a) * f; }); }
+function frame(dt) {
+  const k = Math.min(dt * 60, 2); ctx.clearRect(0, 0, V.w, V.h);
+  for (const p of P) {
+    p.vx += (p.tx - p.x) * .045 * k; p.vy += (p.ty - p.y) * .045 * k;
+    if (mouse) { const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy; if (d2 < 5200) { const f = (1 - d2 / 5200) * 3.2; const d = Math.sqrt(d2) || 1; p.vx += dx / d * f; p.vy += dy / d * f; } }
+    p.vx *= .82; p.vy *= .82; p.x += p.vx * k; p.y += p.vy * k;
+  }
+  ctx.fillStyle = C.ink; for (const p of P) if (!p.red) ctx.fillRect(p.x, p.y, p.s, p.s);
+  ctx.fillStyle = C.acc; for (const p of P) if (p.red) ctx.fillRect(p.x, p.y, p.s + .4, p.s + .4);
+}
+V.onfit = () => setWord(wi);
+H.loop(cv, frame);
+H.$('#words').innerHTML = WORDS.map(([w], i) => `<button class="chip" aria-pressed="false">${w}</button>`).join('');
+H.$$('#words .chip').forEach((b, i) => b.onclick = () => { setWord(i); restart(); });
+function restart() { cycle && cycle.kill(); if (auto && !REDUCE) cycle = gsap.delayedCall(3.6, () => { burst(V.w / 2, V.h / 2, 9); setWord((wi + 1) % WORDS.length); restart(); }); }
+H.$('#auto').onclick = e => { auto = !auto; e.currentTarget.setAttribute('aria-pressed', auto); restart(); };
+H.$('#burst').onclick = () => burst();
+cv.addEventListener('pointermove', e => (mouse = H.local(e, cv)));
+cv.addEventListener('pointerleave', () => (mouse = null));
+cv.addEventListener('pointerdown', e => { const p = H.local(e, cv); burst(p.x, p.y, 26); });
+cv.addEventListener('pointerenter', () => cycle && cycle.pause()); cv.addEventListener('pointerleave', () => cycle && cycle.resume());
+document.fonts.ready.then(() => { setWord(0); restart(); });
+</script></body></html>

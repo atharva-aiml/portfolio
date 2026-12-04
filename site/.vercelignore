@@ -1,0 +1,6 @@
+# Kept out of the Vercel upload: secrets, local-only server, stored messages, tests.
+.env
+.env.*
+server.js
+data/
+test/

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 8 · Attention heads</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>.stage{aspect-ratio:1.12/1;background:#fff;border:1px solid var(--line2)}
+.row2{display:grid;grid-template-columns:1fr 200px;gap:10px;margin-top:10px;align-items:start}
+.top{border:1px solid var(--line);background:#fff;border-radius:4px;padding:8px 10px;font-family:var(--mono);font-size:11px;min-height:86px}
+.top .k{color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.top .b{display:grid;grid-template-columns:80px 1fr 36px;gap:6px;align-items:center;height:18px}
+.top .b span:nth-child(2){display:block;background:var(--line2);height:6px;border-radius:2px;overflow:hidden}
+.top .b i{display:block;height:6px;background:var(--acc);transform-origin:left}
+.layer{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.layer input{accent-color:#e8452c;flex:1}</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · multi-head self-attention</span><span>layer <b id="lv">3</b> · head <b id="hv">semantic</b></span></div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Attention heatmap over the positioning statement; switch heads and layers"></canvas></div>
+  <div class="row2"><div><div class="controls" id="heads" style="margin-top:0"></div>
+    <label class="layer" style="margin-top:10px">layer <input type="range" id="layer" min="1" max="6" value="3"> <span id="lt">3/6</span></label></div>
+    <div class="top" id="top" aria-live="polite"><div class="k">hover a row</div></div></div>
+  <p class="caption"><b>Hover</b> a cell or token · <b>switch</b> heads to see different patterns · deeper layers attend more broadly.</p>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(8);
+const { REDUCE, C } = H;
+const T = ['<s>', 'I', 'engineer', 'production', 'AI', 'systems', 'that', 'retrieve', 'reason', 'and', 'cite', 'sources'];
+const n = T.length, CONTENT = new Set(['engineer', 'production', 'AI', 'systems', 'retrieve', 'reason', 'cite', 'sources']), VERB = new Set(['engineer', 'retrieve', 'reason', 'cite']);
+const HEADS = [
+  ['previous token', (i, j) => j === i - 1 ? 1 : j === i ? .25 : .02],
+  ['semantic', (i, j) => (CONTENT.has(T[j]) ? 1 : .05) * (CONTENT.has(T[i]) ? 1 : .5) * (1 + (T[i] === 'cite' && T[j] === 'sources' ? 3 : 0) + (T[i] === 'systems' && T[j] === 'AI' ? 2 : 0))],
+  ['syntax', (i, j) => (VERB.has(T[j]) ? 1 : .04) + (T[j] === 'I' ? .5 : 0)],
+  ['sink <s>', (i, j) => j === 0 ? 1 : .08] ];
+let head = 1, layer = 3, hover = null;
+// causal softmax with a layer-dependent temperature (deeper = flatter)
+function matrix() { const t = .25 + layer * .12; return Array.from({ length: n }, (_, i) => { const row = Array.from({ length: n }, (_, j) => j > i ? -Infinity : Math.log(HEADS[head][1](i, j) + 1e-3) / t);
+  const m = Math.max(...row), e = row.map(v => v === -Infinity ? 0 : Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); }); }
+let A = Array.from({ length: n }, () => Array(n).fill(0)), FROM = A, TO = matrix(); const W = { p: 0 };
+function recompute() { FROM = A.map(r => r.slice()); TO = matrix(); gsap.fromTo(W, { p: 0 }, { p: 1, duration: REDUCE ? 0 : 1.2, ease: 'none', overwrite: true }); }
+const cv = H.$('#cv'), V = H.canvas(cv), ctx = V.ctx, tip = H.tip(H.$('#stage'));
+const geo = () => { const pad = Math.min(V.w, V.h) * .2, c = (Math.min(V.w - pad, V.h - pad - 22) - 8) / n; return { x0: pad, y0: pad, c }; };
+const ease = gsap.parseEase('power2.out');
+function frame() {
+  const { x0, y0, c } = geo(); ctx.clearRect(0, 0, V.w, V.h);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { // diagonal wave: each cell lags by its anti-diagonal
+    const k = ease(gsap.utils.clamp(0, 1, W.p * 1.8 - (i + j) / (2 * n) * .8)); A[i][j] = FROM[i][j] + (TO[i][j] - FROM[i][j]) * k;
+    const v = A[i][j], dim = hover && hover.i !== i && hover.j !== j;
+    ctx.fillStyle = j > i ? '#f6f3ec' : `rgba(232,69,44,${Math.pow(v, .6) * (dim ? .35 : 1)})`;
+    ctx.fillRect(x0 + j * c + 1, y0 + i * c + 1, c - 2, c - 2); }
+  if (hover) { ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + hover.j * c, y0 + hover.i * c, c, c);
+    ctx.strokeStyle = 'rgba(20,20,20,.25)'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0 + hover.i * c, n * c, c); }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, n * c, n * c);
+  const fs = Math.max(9, Math.min(12, c * .42)); ctx.font = `${fs}px "IBM Plex Mono"`; ctx.fillStyle = C.mute;
+  T.forEach((t, i) => { ctx.textAlign = 'right'; ctx.fillStyle = hover && hover.i === i ? C.acc : C.mute; ctx.fillText(t, x0 - 6, y0 + i * c + c * .64);
+    ctx.save(); ctx.translate(x0 + i * c + c * .6, y0 - 6); ctx.rotate(-Math.PI / 3); ctx.textAlign = 'left'; ctx.fillStyle = hover && hover.j === i ? C.acc : C.mute; ctx.fillText(t, 0, 0); ctx.restore(); });
+  ctx.fillStyle = C.mute; ctx.font = '10px "IBM Plex Mono"'; ctx.textAlign = 'left'; ctx.fillText('query ↓   key →   (causal mask)', x0, V.h - 8);
+}
+H.loop(cv, frame);
+function topFor(i) { const row = TO[i].map((v, j) => [T[j], v]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  H.$('#top').innerHTML = `<div class="k">"${T[i]}" attends to</div>` + row.map(([t, v]) => `<div class="b"><span>${t}</span><span><i style="transform:scaleX(${v})"></i></span><span>${v.toFixed(2)}</span></div>`).join(''); }
+cv.addEventListener('pointermove', e => { const p = H.local(e, cv), { x0, y0, c } = geo(), j = Math.floor((p.x - x0) / c), i = Math.floor((p.y - y0) / c);
+  if (i >= 0 && i < n && (j >= 0 && j < n || p.x < x0)) { hover = { i, j: j >= 0 ? j : i }; topFor(i);
+    j >= 0 && j <= i ? tip.show(`"${T[i]}" → "${T[j]}" : ${A[i][j].toFixed(3)}`, x0 + j * c + c / 2, y0 + i * c) : tip.hide(); } else { hover = null; tip.hide(); } });
+cv.addEventListener('pointerleave', () => { hover = null; tip.hide(); });
+H.$('#heads').innerHTML = HEADS.map(([nm], i) => `<button class="chip" aria-pressed="${i === head}">H${i + 1} · ${nm}</button>`).join('');
+H.$$('#heads .chip').forEach((b, i) => b.onclick = () => { head = i; H.$$('#heads .chip').forEach((x, k) => x.setAttribute('aria-pressed', k === i)); H.scramble(H.$('#hv'), HEADS[i][0], .4); recompute(); if (hover) topFor(hover.i); });
+H.$('#layer').oninput = e => { layer = +e.target.value; H.$('#lv').textContent = layer; H.$('#lt').textContent = `${layer}/6`; recompute(); };
+setTimeout(() => { recompute(); topFor(10); }, REDUCE ? 0 : 700);
+</script></body></html>

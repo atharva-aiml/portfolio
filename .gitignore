@@ -1,0 +1,11 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# runtime data (contact messages contain personal information)
+site/data/
+
+# local tooling and test output
+tools/node_modules/
+shots/

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Name · AI Engineer</title>
+<meta name="description" content="AI Engineer portfolio: production LLM systems, retrieval, agents and scalable architecture.">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141414'/%3E%3Ccircle cx='10' cy='16' r='3' fill='%23f4f1ea'/%3E%3Ccircle cx='22' cy='10' r='3' fill='%23e8452c'/%3E%3Ccircle cx='22' cy='22' r='3' fill='%23f4f1ea'/%3E%3Cpath d='M10 16 22 10M10 16 22 22' stroke='%23f4f1ea' stroke-width='1.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-loading">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="prog" aria-hidden="true"></div>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
+
+<!-- loading / error states for the content fetch -->
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="boot-in">
+    <div class="boot-k">loading weights</div>
+    <div class="boot-bar"><i id="bootbar"></i></div>
+    <div class="boot-log" id="bootlog">fetching /api/content…</div>
+  </div>
+</div>
+<div class="boot boot-error" id="booterr" hidden role="alert">
+  <div class="boot-in">
+    <div class="boot-k">inference failed</div>
+    <h1 class="boot-h">Couldn't load the portfolio.</h1>
+    <p class="boot-log" id="booterrmsg">The content service didn't respond.</p>
+    <button class="btn primary" id="retry">↻ Retry</button>
+  </div>
+</div>
+
+<nav class="nav" aria-label="Primary">
+  <a class="id" href="#hero" data-scroll><span id="navname">Portfolio</span><span class="id-yr">, 2026</span></a>
+  <ul id="navlinks">
+    <li><a href="#about" data-scroll>§1 About</a></li>
+    <li><a href="#projects" data-scroll>§2 Projects</a></li>
+    <li><a href="#experience" data-scroll>§3 Experience</a></li>
+    <li><a href="#skills" data-scroll>§4 Skills</a></li>
+    <li><a href="#research" data-scroll>§5 Research</a></li>
+    <li><a href="#achievements" data-scroll>§6 Awards</a></li>
+    <li><a href="#contact" data-scroll>§7 Contact</a></li>
+    <li class="pill" aria-hidden="true"></li>
+  </ul>
+  <span class="r">token <b id="tok">0</b> / 2048</span>
+</nav>
+
+<main id="main" tabindex="-1"></main>
+
+<!-- case study overlay -->
+<div class="cs" id="cs" role="dialog" aria-modal="true" aria-labelledby="cs-title" hidden>
+  <button class="cs-close magnetic" id="csx" data-cursor="close">Close ✕ <kbd>Esc</kbd></button>
+  <div class="cs-scroll" id="csscroll">
+    <div class="cs-layout">
+      <aside class="cs-toc" aria-label="Case study sections"><div class="caption">contents</div><ol id="cstoc"></ol></aside>
+      <article class="cs-body" id="csbody"></article>
+    </div>
+  </div>
+
+  <!-- architecture diagram viewer -->
+  <div class="axv" id="axv" hidden role="dialog" aria-modal="true" aria-labelledby="axv-title">
+    <div class="axv-scrim" data-axv-close></div>
+    <div class="axv-panel" id="axvpanel">
+      <header class="axv-bar">
+        <div class="axv-tabs" role="tablist" aria-label="Architecture diagrams" id="axvtabs"></div>
+        <div class="axv-tools">
+          <button class="chip-btn" data-zoom="-1" aria-label="Zoom out">−</button>
+          <span class="axv-zoom" id="axvzoom" aria-live="polite">100%</span>
+          <button class="chip-btn" data-zoom="1" aria-label="Zoom in">+</button>
+          <button class="chip-btn" data-zoom="0">Fit</button>
+          <a class="chip-btn" id="axvdl" download>↓ JPG</a>
+          <button class="chip-btn axv-x" data-axv-close aria-label="Close diagram viewer">✕</button>
+        </div>
+      </header>
+      <div class="axv-stage" id="axvstage">
+        <div class="axv-pan" id="axvpan"><img id="axvimg" alt="" draggable="false"></div>
+        <div class="axv-loading" id="axvload" aria-hidden="true"><span class="spinner" style="display:inline-block"></span></div>
+        <button class="axv-nav prev" data-step="-1" aria-label="Previous diagram">←</button>
+        <button class="axv-nav next" data-step="1" aria-label="Next diagram">→</button>
+      </div>
+      <footer class="axv-cap">
+        <div><div class="caption axv-k" id="axvk"></div><h4 id="axv-title"></h4><p id="axvc"></p></div>
+        <span class="caption axv-help">Scroll or ± to zoom · drag to pan · double-click to zoom in · ←/→ to switch · Esc to close</span>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollToPlugin.min.js" integrity="sha384-dUEYjN2xd8Wk4WIZYrCpK7Ww7+r/LVtVebVp8skuwm9bKGoVo2bZrWuA79w8TI+v" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js" integrity="sha384-QsPhgdP78a1erQNT34dj/oyh7uPCXUnT/FkptUa/56LnSGsbTBmdiAOfB7j+8K4A" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="nn.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

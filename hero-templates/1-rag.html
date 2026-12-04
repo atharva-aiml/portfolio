@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero 1 · Live RAG</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.stage{aspect-ratio:1.55/1;background:#fff;border:1px solid var(--line2)}
+.qbar{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;border:1px solid var(--ink);border-radius:4px;padding:8px 10px;margin-bottom:8px;background:#fff;min-height:36px}
+.qbar .k{color:var(--acc)}
+.qbar .caret{width:7px;height:14px;background:var(--ink);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.ans{margin-top:10px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:10px 12px;min-height:96px;font-size:14px;line-height:1.55;color:var(--ink2)}
+.ans .k{font-family:var(--mono);font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;display:flex;justify-content:space-between}
+.cite{display:inline-block;font-family:var(--mono);font-size:10px;color:var(--acc);border:1px solid #f2b8ad;border-radius:3px;padding:0 4px;margin:0 2px;cursor:pointer;vertical-align:1px}
+.cite:hover,.cite:focus-visible{background:var(--acc);color:#fff}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+</style></head>
+<body>
+<main class="hero"><div class="wrap"><div id="copy"></div>
+<figure class="fig">
+  <div class="fig-head"><span>fig. 1 · ask my portfolio (RAG)</span><span id="state">top-k <b>4</b> · hybrid</span></div>
+  <div class="qbar" aria-live="polite"><span class="k">Q</span><span id="qtext">Pick a question, or drag ★ around the map</span><span class="caret"></span></div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Embedding map of portfolio chunks; the query star retrieves its nearest chunks"></canvas></div>
+  <div class="legend" id="legend"></div>
+  <div class="ans" aria-live="polite"><div class="k"><span>grounded answer</span><span id="lat"></span></div><div id="atext">Answers are built only from retrieved chunks, and every claim cites its source.</div></div>
+  <div class="controls" id="qs"></div>
+</figure></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+<script src="shared.js"></script>
+<script>
+H.shell(1);
+const { C, REDUCE } = H;
+// --- corpus: real chunks from the portfolio, grouped by source (a 2-D stand-in for embeddings)
+const SRC = {
+  legal: { name: 'Legal AI', color: C.acc, c: [.24, .3] }, disa: { name: 'DISA', color: C.acc2, c: [.76, .3] },
+  tcs: { name: 'TCS', color: C.amber, c: [.28, .74] }, i2e: { name: 'i2e', color: C.teal, c: [.72, .74] }, skills: { name: 'Skills', color: '#8a8478', c: [.5, .52] } };
+const TEXT = {
+  legal: ['hybrid retrieval + RRF', 'sentence-level citation validation', 'full-context path ≤400K chars', 'chronology 2/9 → 14/14', 'OCR word recall 27.7% → 94.1%', 'pgvector + full-text search', 'firm-level data isolation', 'ONNX embeddings 470→206 MB', '315 automated tests'],
+  disa: ['Neo4j knowledge graph', '3 Cypher traversals', 'p95 259.9 ms on 500K edges', 'LLM as untrusted explainer', 'assertGroundedInPath', 'intake gate for allergies', 'deterministic emergency guard', 'gpt-oss-20b extraction'],
+  tcs: ['invoice OCR/ICR + RAG', '98%+ field extraction accuracy', 'Pydantic + JSON Schema', 'SharePoint supply-chain chatbot', 'in-memory FAISS', 'zero-disk-write LLM Q&A', 'SFTP → ERP ingestion', 'token-aware prompt formatting'],
+  i2e: ['LangGraph agents: tools + memory', 'multimodal: tables, images, video', 'RAG over 50K+ documents', '70%+ workflow automation', 'async FastAPI, 50+ concurrent', 'GCP Cloud Run deployment', 'planning agent loop'],
+  skills: ['LangChain · LangGraph', 'FAISS · Pinecone · ChromaDB', 'Python · FastAPI', 'evaluation & guardrails', 'Kafka · event-driven', 'GCP · Vertex AI'] };
+const rnd = H.rng(11), chunks = [];
+Object.entries(TEXT).forEach(([k, arr]) => arr.forEach((t, i) => { const a = (i / arr.length) * 6.283 + rnd() * .5, r = 0.07 + rnd() * 0.1;
+  chunks.push({ id: chunks.length + 1, src: k, text: t, x: SRC[k].c[0] + Math.cos(a) * r * 1.2, y: SRC[k].c[1] + Math.sin(a) * r, a: 0 }); }));
+
+const QS = [
+  { q: 'What RAG systems has Atharva built?', at: [.3, .42], ans: [['A legal case assistant with hybrid vector + keyword retrieval fused by RRF', 'legal'], ['and enterprise RAG over 50K+ documents at i2e', 'i2e'], ['plus an invoice pipeline combining OCR, retrieval and LLM validation at TCS.', 'tcs']] },
+  { q: 'How does DISA avoid hallucinations?', at: [.72, .36], ans: [['Every risk comes from a Neo4j graph path', 'disa'], ['and the LLM only rephrases graph-verified facts', 'disa'], ['with deterministic guards for emergencies.', 'disa']] },
+  { q: 'What did he ship at TCS?', at: [.3, .7], ans: [['An LLM invoice extractor reaching 98%+ field accuracy', 'tcs'], ['and a zero-disk-write supply-chain chatbot over SharePoint docs.', 'tcs']] },
+];
+const q = { x: .5, y: .5, on: false, ring: 0, ringA: 0 }; let topk = [], lineP = 0, hover = null, drag = false;
+const cv = H.$('#cv'), V = H.canvas(cv), ctx = V.ctx, tip = H.tip(H.$('#stage'));
+const P = c => ({ x: c.x * V.w, y: c.y * V.h });
+
+function retrieve() {
+  topk = chunks.map(c => ({ c, d: Math.hypot(c.x - q.x, (c.y - q.y) * 1.2) })).sort((a, b) => a.d - b.d).slice(0, 4)
+    .map(o => ({ ...o, s: Math.max(0, 1 - o.d * 2.2) }));
+  chunks.forEach(c => (c.hit = topk.some(t => t.c === c)));
+}
+function draw() {
+  const { w, h } = V; ctx.clearRect(0, 0, w, h);
+  // faint cluster labels
+  ctx.font = '10px "IBM Plex Mono"'; ctx.textAlign = 'center';
+  Object.values(SRC).forEach(s => { ctx.fillStyle = s.color + '55'; ctx.fillText(s.name.toUpperCase(), s.c[0] * w, s.c[1] * h - h * 0.17); });
+  // retrieval lines
+  if (q.on) topk.forEach((t, i) => { const a = P(q), b = P(t.c), p = gsap.utils.clamp(0, 1, lineP * 4 - i);
+    if (p <= 0) return; ctx.strokeStyle = `rgba(20,20,20,${.25 + t.s * .55})`; ctx.lineWidth = 1 + t.s * 1.5; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p); ctx.stroke(); ctx.setLineDash([]);
+    if (p >= 1) { // score label 62% along the line, on a white chip so it stays legible
+      const lx = a.x + (b.x - a.x) * .62, ly = a.y + (b.y - a.y) * .62, s = t.s.toFixed(2);
+      ctx.font = '10px "IBM Plex Mono"'; const tw = ctx.measureText(s).width + 6;
+      ctx.fillStyle = '#fff'; ctx.fillRect(lx - tw / 2, ly - 7, tw, 13); ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.fillText(s, lx, ly + 3); } });
+  // chunks
+  chunks.forEach(c => { const p = P(c), s = SRC[c.src], r = c.hit && q.on ? 6 : 3.5;
+    if (c.hit && q.on) { ctx.fillStyle = s.color + '33'; ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, 7); ctx.fill(); }
+    ctx.fillStyle = c === hover ? C.ink : s.color; ctx.globalAlpha = q.on && !c.hit ? .45 : 1;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
+  // query star + ripple
+  if (q.on) { const p = P(q);
+    if (q.ringA > 0) { ctx.strokeStyle = `rgba(232,69,44,${q.ringA})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, q.ring, 0, 7); ctx.stroke(); }
+    ctx.fillStyle = C.ink; ctx.font = '22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', p.x, p.y + 1); ctx.textBaseline = 'alphabetic'; }
+}
+H.loop(cv, draw);
+
+function legend() { H.$('#legend').innerHTML = Object.values(SRC).map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join(''); }
+legend();
+
+// prefer a not-yet-cited retrieved chunk from the right source, so each sentence cites distinct evidence
+const used = new Set();
+function citeFor(src) { const t = topk.find(t => t.c.src === src && !used.has(t.c)) || topk.find(t => !used.has(t.c)) || topk[0]; if (t) used.add(t.c); return t ? t.c : null; }
+function answer(parts) {
+  const el = H.$('#atext'); el.innerHTML = '';
+  const tl = gsap.timeline();
+  parts.forEach(([text, src]) => {
+    const span = document.createElement('span'); el.appendChild(span);
+    tl.to({ n: 0 }, { n: text.length, duration: REDUCE ? 0 : text.length * 0.018, ease: 'none', onUpdate() { span.textContent = text.slice(0, Math.round(this.targets()[0].n)) + ' '; } });
+    // resolve the citation when it appears, i.e. after retrieval has actually run
+    tl.add(() => { const c = citeFor(src); if (!c) return; const b = document.createElement('button'); b.className = 'cite'; b.textContent = `[${SRC[c.src].name} #${c.id}]`; b.title = c.text;
+      b.onmouseenter = b.onfocus = () => (hover = c); b.onmouseleave = b.onblur = () => (hover = null); el.appendChild(b); el.append(' ');
+      if (!REDUCE) gsap.from(b, { scale: 0.4, opacity: 0, duration: 0.3, ease: 'back.out(3)' }); });
+  });
+  return tl;
+}
+let run;
+function ask(i) {
+  const Q = QS[i]; run && run.kill();
+  H.$$('#qs .chip').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const t0 = performance.now();
+  q.on = true; lineP = 0; H.$('#lat').textContent = '';
+  run = gsap.timeline({ defaults: { ease: 'power3.out' } })
+    .add(() => H.scramble(H.$('#qtext'), Q.q, 0.6))
+    .fromTo(q, { x: 0.04, y: 0.96 }, { x: Q.at[0], y: Q.at[1], duration: REDUCE ? 0 : 0.9, ease: 'power3.inOut', onUpdate: retrieve }, 0.3)
+    .fromTo(q, { ring: 0, ringA: 0.7 }, { ring: 70, ringA: 0, duration: REDUCE ? 0 : 0.8 }, '>-0.05')
+    .to({ v: 0 }, { v: 1, duration: REDUCE ? 0 : 0.7, onUpdate() { lineP = this.targets()[0].v; } }, '<')
+    .add(() => { H.$('#lat').textContent = `retrieved 4 · ${Math.round(performance.now() - t0)} ms`; })
+    .add(answer(Q.ans));
+}
+H.$('#qs').innerHTML = QS.map((o, i) => `<button class="chip" aria-pressed="false">${o.q}</button>`).join('');
+H.$$('#qs .chip').forEach((b, i) => b.addEventListener('click', () => ask(i)));
+
+// drag the query point: retrieval recomputes live
+cv.addEventListener('pointerdown', e => { const p = H.local(e, cv), s = P(q); if (q.on && Math.hypot(p.x - s.x, p.y - s.y) < 18) { drag = true; cv.setPointerCapture(e.pointerId); run && run.kill(); lineP = 1; } });
+cv.addEventListener('pointermove', e => {
+  const p = H.local(e, cv);
+  if (drag) { q.x = gsap.utils.clamp(.02, .98, p.x / V.w); q.y = gsap.utils.clamp(.03, .97, p.y / V.h); retrieve();
+    H.$('#qtext').textContent = 'custom query vector (dragged)';
+    H.$('#atext').innerHTML = 'Nearest chunks: ' + topk.map(t => `<span class="cite" title="${t.c.text}">${SRC[t.c.src].name} · ${t.c.text} · ${t.s.toFixed(2)}</span>`).join(' ');
+    H.$('#lat').textContent = 'live retrieval'; return; }
+  hover = chunks.find(c => { const s = P(c); return Math.hypot(p.x - s.x, p.y - s.y) < 8; }) || null;
+  const s = P(q); cv.style.cursor = q.on && Math.hypot(p.x - s.x, p.y - s.y) < 18 ? 'grab' : hover ? 'pointer' : 'default';
+  hover ? tip.show(`${SRC[hover.src].name} · ${hover.text}`, P(hover).x, P(hover).y) : tip.hide();
+});
+cv.addEventListener('pointerup', () => (drag = false));
+cv.addEventListener('pointerleave', () => { hover = null; tip.hide(); });
+setTimeout(() => ask(0), REDUCE ? 0 : 1200);
+</script></body></html>
