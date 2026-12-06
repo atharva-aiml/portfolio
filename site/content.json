@@ -319,6 +319,7 @@
       "projects": [
         {
           "name": "Agentic AI Co-Worker for Multimodal Data Processing",
+          "client": "SBI",
           "period": "July 2026 – Present",
           "summary": "LangGraph-based AI agents that automate enterprise document workflows across images, tables, video and structured data.",
           "groups": [
@@ -358,6 +359,7 @@
         },
         {
           "name": "Automated Invoice Extraction System",
+          "client": "SBI",
           "period": "August 2024 – July 2026",
           "summary": "LLM-powered extraction of structured data from financial invoices, from PDF to validated JSON loaded into the ERP.",
           "groups": [
