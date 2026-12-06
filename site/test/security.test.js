@@ -58,7 +58,7 @@ let ipCounter = 1;
 const nextIp = () => { const n = ipCounter++; return `198.18.${(n >> 8) & 255}.${n & 255}`; };
 const postContact = (port, data, { ip = nextIp(), type = 'application/json', raw } = {}) =>
   request(port, { method: 'POST', path: '/api/contact', headers: { 'Content-Type': type, 'X-Forwarded-For': ip }, body: raw ?? JSON.stringify(data) });
-const VALID = { name: 'Grace Hopper', email: 'grace@example.com', company: 'Navy', message: 'Hello, are you open to new roles?' };
+const VALID = { name: 'your name', email: 'grace@example.com', company: 'Navy', message: 'Hello, are you open to new roles?' };
 const readMessages = dir => JSON.parse(fs.readFileSync(path.join(dir, 'messages.json'), 'utf8'));
 
 describe('server security (TRUST_PROXY=1)', () => {

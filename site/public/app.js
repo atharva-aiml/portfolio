@@ -264,8 +264,8 @@ function render(d) {
       </div>
       <div>
         <form id="contactform" novalidate>
-          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required minlength="2" maxlength="100" placeholder="Grace Hopper" autocomplete="name"><span class="err" id="e-name"></span></div>
-          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" placeholder="grace@company.com" autocomplete="email"><span class="err" id="e-email"></span></div>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required minlength="2" maxlength="100" placeholder="your name" autocomplete="name"><span class="err" id="e-name"></span></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" placeholder="Your email address" autocomplete="email"><span class="err" id="e-email"></span></div>
           <div class="field"><label for="f-company">Company <span style="opacity:.6">(optional)</span></label><input id="f-company" name="company" maxlength="120" placeholder="Where you're hiring" autocomplete="organization"></div>
           <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required minlength="10" maxlength="5000" placeholder="We'd like to talk about…"></textarea><span class="count" id="count">0 / 5000</span><span class="err" id="e-message"></span></div>
           <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
